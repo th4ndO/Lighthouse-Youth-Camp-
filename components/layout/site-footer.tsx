@@ -35,8 +35,9 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-cream/15">
         {/* In the installed app, extra bottom padding so the tab bar never covers the footer */}
-        <p className="app-pad mx-auto max-w-6xl px-6 pb-5 pt-5 text-sm text-cream/80">
-          © {new Date().getFullYear()} {site.church}
+        <p className="app-pad mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 px-6 pb-5 pt-5 text-sm text-cream/80">
+          <span>© {new Date().getFullYear()} {site.church}</span>
+          <span>Made by Profound Productions</span>
         </p>
       </div>
     </footer>
