@@ -1,0 +1,37 @@
+LIGHTHOUSE YOUTH CAMP - FONTS READ ME
+
+The brand uses two free Google Fonts. Both are licensed under the SIL Open Font
+Licence (OFL): free to use for print, web, T-shirts and anything else, including
+commercial use. The font files are not included in this kit - download them from
+Google Fonts using the links below.
+
+1. ANTON  -  for headings, titles and big words (always in CAPITALS)
+   https://fonts.google.com/specimen/Anton
+
+2. ARCHIVO  -  for everything else: sentences, details, dates, captions
+   https://fonts.google.com/specimen/Archivo
+   Use SemiBold (600) for labels and Regular (400) for paragraphs.
+
+If you can't install fonts: Arial Black/Impact can stand in for Anton,
+and Arial for Archivo. Use this only as a last resort.
+
+HOW TO INSTALL
+
+Windows
+  1. Open the link above and click "Get font", then "Download all".
+  2. Open the downloaded .zip and extract it.
+  3. Select the .ttf files, right-click and choose "Install".
+  4. Restart Word, PowerPoint or any open program.
+
+Mac
+  1. Open the link above and click "Get font", then "Download all".
+  2. Double-click the .zip to unpack it.
+  3. Double-click each .ttf file and click "Install Font".
+
+Canva
+  Anton and Archivo should already be in Canva's font list. Click a text box,
+  open the font list and type "Anton" or "Archivo". If one is missing, upload
+  the downloaded .ttf files under Brand > Fonts (Canva Pro).
+
+Phone (Instagram/WhatsApp graphics)
+  Use Canva on your phone: both fonts are built in there.

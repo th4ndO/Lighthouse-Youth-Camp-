@@ -1,0 +1,40 @@
+LIGHTHOUSE YOUTH CAMP - COLOURS
+
+Copy these codes exactly. Use HEX/RGB for screens (Canva, social media, websites)
+and CMYK for printing. CMYK values are a starting point: ask the printer for a proof.
+
+DEEP TEAL
+  HEX:  #264653
+  RGB:  38, 70, 83
+  CMYK: 54, 16, 0, 67
+  Use:  Main colour: logo lines, headings, body text, dark backgrounds
+
+CORAL
+  HEX:  #E07A5F
+  RGB:  224, 122, 95
+  CMYK: 0, 46, 58, 12
+  Use:  Accent: big headings, buttons, highlights
+
+MUSTARD
+  HEX:  #E9C46A
+  RGB:  233, 196, 106
+  CMYK: 0, 16, 55, 9
+  Use:  Light and warmth: lines, icons, small highlights (never for text on cream)
+
+SAGE
+  HEX:  #84B59F
+  RGB:  132, 181, 159
+  CMYK: 27, 0, 12, 29
+  Use:  Soft support colour: shapes, backgrounds of cards
+
+CREAM
+  HEX:  #F6F1E7
+  RGB:  246, 241, 231
+  CMYK: 0, 2, 6, 4
+  Use:  Background colour instead of plain white
+
+DEEP CORAL (SMALL TEXT)
+  HEX:  #C8553D
+  RGB:  200, 85, 61
+  CMYK: 0, 58, 70, 22
+  Use:  Coral for small text on cream, so it stays readable

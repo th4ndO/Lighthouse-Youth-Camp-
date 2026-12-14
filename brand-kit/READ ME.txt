@@ -1,0 +1,40 @@
+LIGHTHOUSE YOUTH CAMP - BRAND KIT
+READ ME (start here)
+
+Two documents come with this kit:
+  03 Brand Guide / Lighthouse Youth Camp - Brand Guide.pdf
+     The rules: what the logo means, its versions, colours, fonts and don'ts.
+  04 User Manual / Lighthouse Youth Camp - User Manual.pdf
+     Step by step, with examples: which file to use, posters in Canva,
+     profile pictures, installing fonts, and printing T-shirts and banners.
+
+QUICK ANSWERS
+
+Which logo do I use?
+  - Light background (cream/white) ........ Emblem - Full colour
+  - Dark background, dark photo, video ..... Emblem - White
+  - Wide space (letterhead, web, banner) ... Horizontal - Full colour
+  - Profile picture (WhatsApp, Instagram) .. Profile picture 1080
+  - Very small (under 150 px / 30 mm) ...... Icon - Full colour
+  - T-shirt / embroidery / one-colour print  One colour teal (light) or White (dark)
+  - Photocopy / black-and-white ............ One colour black
+
+Which file type?
+  - PNG  : phones, social media, Canva, PowerPoint, Word (see-through background)
+  - SVG  : printers, sign makers, designers (any size, never blurry)
+  - PDF  : easiest to email to a print shop (any size)
+
+Colours and fonts:
+  - 02 Colours & Fonts / Colours.txt (HEX, RGB and CMYK codes)
+  - 02 Colours & Fonts / Fonts READ ME.txt (Anton + Archivo, free download links)
+
+Three rules:
+  1. Never stretch, recolour or redraw the logo. Always use these files.
+  2. Keep clear space around it (one sixth of its width).
+  3. The year goes in a "CAMP 2027" tag beside the logo, never inside it.
+
+Folders:
+  01 Logo                 SVG / PDF / PNG of every version
+  02 Colours & Fonts      colour codes and font instructions
+  03 Brand Guide          the brand rules (PDF and HTML)
+  04 User Manual          step-by-step how-tos (PDF and HTML)

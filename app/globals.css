@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-teal antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-heading uppercase leading-[1.05] tracking-wide;
+  }
+  a {
+    @apply underline-offset-4;
+  }
+  :focus-visible {
+    @apply outline-none ring-4 ring-mustard;
+  }
+}
+
+@layer components {
+  /* Thin mustard rule, echoing the line in the horizontal lockup */
+  .mustard-rule {
+    @apply block h-1 w-16 rounded-full bg-mustard;
+  }
+  .card {
+    @apply rounded-card bg-white/70 p-5 shadow-card;
+  }
+}
