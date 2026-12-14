@@ -23,8 +23,10 @@ export default function WhatToExpectPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PARTS.map(({ Icon, title, body }) => (
             <li key={title} className="card">
-              <Icon aria-hidden className="size-7 text-coral-deep" strokeWidth={1.8} />
-              <h2 className="mt-3 text-2xl">{title}</h2>
+              <h2 className="flex items-center gap-3 text-2xl">
+                <Icon aria-hidden className="size-7 shrink-0 text-coral-deep" strokeWidth={1.8} />
+                {title}
+              </h2>
               <p className="mt-1">{body}</p>
             </li>
           ))}

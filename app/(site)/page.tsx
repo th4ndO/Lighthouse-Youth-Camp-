@@ -127,10 +127,12 @@ export default async function HomePage() {
             ].map(({ Icon, title, text }, i) => (
               <li key={title} data-reveal style={{ "--reveal-delay": `${i * 0.12}s` } as React.CSSProperties}
                 className="lift rounded-card bg-cream/10 p-6 ring-1 ring-cream/10 hover:bg-cream/15">
-                <span className="inline-flex size-12 items-center justify-center rounded-full bg-mustard text-teal">
-                  <Icon aria-hidden className="size-6" />
-                </span>
-                <h3 className="mt-4 text-3xl text-cream">{title}</h3>
+                <h3 className="flex items-center gap-3 text-3xl text-cream">
+                  <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-mustard text-teal">
+                    <Icon aria-hidden className="size-6" />
+                  </span>
+                  {title}
+                </h3>
                 <p className="mt-2 text-lg text-cream/90">{text}</p>
               </li>
             ))}
@@ -187,8 +189,10 @@ export default async function HomePage() {
               { href: "/faq", label: "FAQs", text: "Quick answers to the questions we get most.", Icon: HelpCircle },
             ].map(({ href, label, text, Icon }, i) => (
               <li key={href} data-reveal style={{ "--reveal-delay": `${i * 0.1}s` } as React.CSSProperties} className="border-t-4 border-mustard pt-5">
-                <Icon aria-hidden className="size-7 text-coral-deep" />
-                <h3 className="mt-3 text-3xl">{label}</h3>
+                <h3 className="flex items-center gap-3 text-3xl">
+                  <Icon aria-hidden className="size-7 shrink-0 text-coral-deep" />
+                  {label}
+                </h3>
                 <p className="mt-2 text-lg">{text}</p>
                 <Link href={href} className="group mt-3 inline-flex min-h-11 items-center gap-1 font-semibold underline">
                   Read more<span className="sr-only">: {label}</span>
