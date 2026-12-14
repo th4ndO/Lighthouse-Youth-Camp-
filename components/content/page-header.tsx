@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,8 +21,8 @@ export function PageHeader({
 }) {
   return (
     <header className={cn("page-banner relative mb-10 overflow-hidden bg-teal text-cream sm:mb-14", className)}>
-      <span aria-hidden className="banner-beam" />
-      <div className="hero-in relative mx-auto max-w-6xl px-5 pb-12 pt-8 sm:pb-16 sm:pt-12">
+      <div className="hero-in relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-8 sm:pb-16 sm:pt-12 md:grid-cols-[1fr_auto]">
+        <div>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-x-2 text-sm text-cream/85">
             <li><Link href="/" className="underline-offset-4 hover:underline">Home</Link></li>
@@ -38,6 +39,14 @@ export function PageHeader({
         <span className="mustard-rule mt-5" aria-hidden />
         {intro && <p className="mt-5 max-w-2xl text-lg text-cream/90 [&_a]:text-cream">{intro}</p>}
         {children}
+        </div>
+        {/* White emblem with the light beam behind it, on tablets and computers (phones show the logo in the header just above). */}
+        <div className="relative hidden p-[25px] md:block" aria-hidden>
+          <span className="beam" />
+          <div className="float-slow relative">
+            <Logo variant="emblem-white" width={170} alt="" />
+          </div>
+        </div>
       </div>
     </header>
   );

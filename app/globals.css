@@ -191,13 +191,3 @@
   }
 }
 
-/* Page banner: soft mustard light-beam on the right of the teal band (a shape, not the logo). */
-.banner-beam {
-  position: absolute; right: -12rem; top: 50%; width: 42rem; height: 42rem; translate: 0 -50%;
-  border-radius: 9999px; pointer-events: none; opacity: .55;
-  background: conic-gradient(from 200deg, transparent 0 20deg, rgb(233 196 106 / .35) 35deg, transparent 55deg, transparent 180deg, rgb(233 196 106 / .25) 200deg, transparent 225deg);
-  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
-          mask: radial-gradient(closest-side, #000 30%, transparent);
-  animation: lyc-sweep 18s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) { .banner-beam { animation: none; } }
