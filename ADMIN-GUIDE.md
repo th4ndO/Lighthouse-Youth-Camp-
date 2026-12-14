@@ -3,6 +3,10 @@
 Everything here works on a phone. Go to `[DOMAIN]/admin` and sign in with the email
 and password an admin gave you.
 
+The live database is connected (Dec 2026): everything you add here appears on the
+public site. It starts empty, so the home page says the next camp's dates are coming
+soon until you publish an event.
+
 ## Who can do what
 
 | | Admin | Editor | Check-in volunteer |

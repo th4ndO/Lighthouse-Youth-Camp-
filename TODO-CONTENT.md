@@ -38,5 +38,9 @@ replace them with guesses.
 
 ## How placeholders show on the site
 Unfilled placeholders are highlighted in mustard on the page, so nobody
-mistakes them for real content. Until Supabase is connected, events, speakers
-and news show **SAMPLE** data (`lib/data/sample.ts`) and a banner says so.
+mistakes them for real content.
+
+- [x] **Live database connected** (14 Dec 2026). The site now reads the real
+  Supabase project, so the SAMPLE data is gone and pages stay empty until you add
+  content in `/admin`. (Without the Supabase settings, e.g. on a local copy, the
+  SAMPLE data from `lib/data/sample.ts` still shows, with a banner.)
