@@ -23,3 +23,19 @@ export function dobForAge(age: number) {
   d.setUTCDate(d.getUTCDate() - 20);
   return d.toISOString().slice(0, 10);
 }
+
+/** Create (or reuse) a staff account with a role and sign in through the real login page. */
+export async function signInAs(page: import("@playwright/test").Page, role: "admin" | "editor" | "checkin") {
+  const email = `e2e-${role}@example.test`;
+  const password = "e2e-password-123";
+  const sb = db();
+  const { data: list } = await sb.auth.admin.listUsers({ perPage: 200 });
+  let user = list?.users.find((u) => u.email === email);
+  if (!user) user = (await sb.auth.admin.createUser({ email, password, email_confirm: true })).data.user!;
+  await sb.from("profiles").update({ role, name: `E2E ${role}` }).eq("user_id", user.id);
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/admin$/);
+}

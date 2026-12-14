@@ -1,10 +1,16 @@
 import type { NextConfig } from "next";
 
+// Allow images from the configured Supabase project (also covers a local dev stack).
+const sb = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+const sbPattern = sb
+  ? [{ protocol: sb.protocol.replace(":", "") as "http" | "https", hostname: sb.hostname, port: sb.port, pathname: "/storage/v1/object/public/**" }]
+  : [];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }, ...sbPattern],
   },
   async headers() {
     return [

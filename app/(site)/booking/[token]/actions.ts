@@ -6,6 +6,7 @@ import { getBookingByToken } from "@/lib/data/bookings";
 import { guardianConsentRequest, waitlistOffer } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
 import { site } from "@/lib/site";
+import { EXT, sniffFileType } from "@/lib/files";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hashToken, newToken } from "@/lib/tokens";
 import { formatShortDate, formatTime } from "@/lib/utils";
@@ -13,16 +14,6 @@ import { formatShortDate, formatTime } from "@/lib/utils";
 export type ActionState = { ok?: string; error?: string };
 
 const MAX_POP = 5 * 1024 * 1024;
-const POP_TYPES: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
-
-/** Check the file's real first bytes, not just the browser's claimed type. */
-function sniff(buf: Uint8Array) {
-  if (buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) return "application/pdf";
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
-  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "image/png";
-  return null;
-}
-
 export async function uploadPop(token: string, _: ActionState, formData: FormData): Promise<ActionState> {
   const b = await getBookingByToken(token);
   if (!b || b.status === "cancelled") return { error: "Booking not found." };
@@ -30,13 +21,13 @@ export async function uploadPop(token: string, _: ActionState, formData: FormDat
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file first." };
   if (file.size > MAX_POP) return { error: "That file is over 5 MB. Try a smaller photo or a PDF." };
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = sniff(bytes);
-  if (!type) return { error: "Please upload a PDF, JPG or PNG." };
+  const type = sniffFileType(bytes);
+  if (!type || type === "image/webp") return { error: "Please upload a PDF, JPG or PNG." };
 
   const sb = createAdminClient();
   const sbRate = await sb.rpc("hit_rate_limit", { p_key: `pop:${b.id}`, p_max: 10, p_window: "1 day" });
   if (sbRate.data === false) return { error: "Too many uploads today. Please contact us." };
-  const path = `${b.id}/${Date.now()}.${POP_TYPES[type]}`;
+  const path = `${b.id}/${Date.now()}.${EXT[type]}`;
   const up = await sb.storage.from("proof-of-payment").upload(path, bytes, { contentType: type, upsert: false });
   if (up.error) return { error: "Upload failed. Please try again." };
   await sb.from("registrations").update({ pop_file: path }).eq("id", b.id);
