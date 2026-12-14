@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-head-element, @next/next/no-img-element -- this renders email HTML, not a Next.js page */
 import { site } from "@/lib/site";
 
 /**

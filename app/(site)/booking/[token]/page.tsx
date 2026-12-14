@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CalendarPlus, CheckCircle2, Clock, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { YearTag } from "@/components/year-tag";
@@ -27,7 +26,14 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
   const { token } = await params;
   const { new: isNew } = await searchParams;
   const b = await getBookingByToken(token);
-  if (!b) notFound();
+  if (!b)
+    return (
+      <div className="mx-auto max-w-xl px-5 py-12">
+        <h1 className="text-5xl">Booking not found</h1>
+        <p className="mt-3 text-lg">This link doesn&apos;t work any more. It may have been copied wrongly, or the booking is from an old event.</p>
+        <Button asChild className="mt-6"><Link href="/booking/lost">Email me a new link</Link></Button>
+      </div>
+    );
 
   const ev = b.event;
   const due = amountDue(b);

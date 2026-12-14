@@ -48,7 +48,9 @@ export async function sendEmail(
     to_email: to,
     template: meta.template,
     subject: content.subject,
-    html,
+    // Once delivered, don't keep working private links in the database. In log-only
+    // mode they stay, so an admin can pass the email on by hand.
+    html: status === "sent" ? redactLinks(html) : html,
     status,
     provider_id: providerId,
     error,
@@ -56,4 +58,9 @@ export async function sendEmail(
     event_id: meta.eventId ?? null,
   });
   return { status, error };
+}
+
+/** Replace private booking/consent tokens in an email with a placeholder. */
+export function redactLinks(html: string) {
+  return html.replace(/\/(booking|consent)\/[A-Za-z0-9_-]{43}/g, "/$1/[private-link-removed]");
 }

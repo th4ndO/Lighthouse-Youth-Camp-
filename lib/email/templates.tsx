@@ -176,3 +176,18 @@ export function thankYou(ev: { name: string }, r: Reg, feedbackUrl: string): Ema
     ),
   };
 }
+
+export function bookingLink(ev: { name: string }, r: Reg, bookingUrl: string): EmailContent {
+  return {
+    subject: `Your booking link for ${ev.name} (${r.reference})`,
+    body: (
+      <EmailLayout preview="Here's the link you asked for">
+        <H1>Your booking</H1>
+        <Rule />
+        <P>Hi {r.first_name}, here&apos;s the link to your booking for {ev.name}. It&apos;s private to you, so don&apos;t share it.</P>
+        <EmailButton href={bookingUrl}>View my booking</EmailButton>
+        <P>Didn&apos;t ask for this? You can ignore this email.</P>
+      </EmailLayout>
+    ),
+  };
+}

@@ -5,8 +5,6 @@ import { db, dobForAge, linkFromLatestEmail, uniq } from "./helpers";
 test.beforeAll(async () => {
   const { data: ev } = await db().from("events").select("id").eq("slug", "test-open-camp").single();
   await db().from("registrations").delete().eq("event_id", ev!.id);
-  await db().from("rate_limits").delete().neq("key", ""); // the per-IP limit would block repeat runs
-
 });
 
 async function fillCamper(page: Page, p: { first: string; email: string; dob: string }) {

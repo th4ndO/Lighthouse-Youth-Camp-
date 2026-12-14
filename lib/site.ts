@@ -11,7 +11,15 @@ export const site = {
   tagline: "Faith • Fun • Fellowship",
   description:
     "The youth camp of Lighthouse Christian Centre, Pretoria. Camps, conferences, the live programme and news, all in one place.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Used for links in emails and metadata. Never built from request headers, which a
+  // visitor can forge. On Vercel without NEXT_PUBLIC_SITE_URL, fall back to the deployment URL.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "http://localhost:3000"),
   contact: {
     phone: "[PHONE]",
     email: "[EMAIL]",

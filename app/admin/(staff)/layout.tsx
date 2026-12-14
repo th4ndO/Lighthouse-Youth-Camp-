@@ -13,10 +13,11 @@ const SECTIONS: { href: string; label: string; roles: Role[]; phase?: number }[]
   { href: "/admin", label: "Dashboard", roles: ["admin", "editor", "checkin"] },
   { href: "/admin/events", label: "Events", roles: ["admin"] },
   { href: "/admin/programme", label: "Programme", roles: ["admin", "editor"], phase: 4 },
-  { href: "/admin/registrations", label: "Registrations", roles: ["admin"], phase: 3 },
+  { href: "/admin/registrations", label: "Registrations", roles: ["admin"] },
   { href: "/admin/check-in", label: "Check-in", roles: ["admin", "checkin"], phase: 4 },
   { href: "/admin/news", label: "News & announcements", roles: ["admin", "editor"] },
   { href: "/admin/speakers", label: "Speakers", roles: ["admin", "editor"] },
+  { href: "/admin/emails", label: "Emails", roles: ["admin"] },
   { href: "/admin/users", label: "Users & roles", roles: ["admin"] },
 ];
 

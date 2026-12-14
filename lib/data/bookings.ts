@@ -38,12 +38,14 @@ const BOOKING_SELECT =
 
 export async function getBookingByToken(token: string): Promise<Booking | null> {
   if (!looksLikeToken(token)) return null;
-  const { data } = await createAdminClient()
-    .from("registrations")
-    .select(BOOKING_SELECT)
-    .eq("magic_token_hash", hashToken(token))
-    .is("anonymised_at", null)
-    .maybeSingle();
+  const sb = createAdminClient();
+  const hash = hashToken(token);
+  // The first email's link is on the registration; later emails' links are in booking_tokens.
+  let { data } = await sb.from("registrations").select(BOOKING_SELECT).eq("magic_token_hash", hash).is("anonymised_at", null).maybeSingle();
+  if (!data) {
+    const { data: t } = await sb.from("booking_tokens").select("registration_id").eq("token_hash", hash).maybeSingle();
+    if (t) ({ data } = await sb.from("registrations").select(BOOKING_SELECT).eq("id", t.registration_id).is("anonymised_at", null).maybeSingle());
+  }
   if (!data) return null;
   const d = data as unknown as Booking & { consent: Booking["consent"] | Booking["consent"][] };
   return { ...d, consent: Array.isArray(d.consent) ? (d.consent[0] ?? null) : d.consent };

@@ -10,7 +10,8 @@ describe.skipIf(!enabled)("register_for_event", () => {
     const b = await register(person(ev, 21));
     const c = await register(person(ev, 22));
     expect(a.error).toBeNull();
-    expect(a.data[0].reference).toMatch(/^TST\d{2}-0001$/);
+    // References are unique across all events, so not always 0001 on a reused database.
+    expect(a.data[0].reference).toMatch(/^TST\d{2}-\d{4}$/);
     expect(b.data[0].status).toBe("pending");
     expect(c.data[0].status).toBe("waitlist");
   });

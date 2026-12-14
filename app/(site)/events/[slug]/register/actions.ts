@@ -1,5 +1,4 @@
 "use server";
-import { headers } from "next/headers";
 import { getEvent, usingSampleData } from "@/lib/data/public";
 import { guardianConsentRequest, registrationReceived } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
@@ -80,7 +79,7 @@ export async function submitRegistration(input: unknown): Promise<RegisterResult
   }
   const row = (rows as { registration_id: string; reference: string; status: string }[])[0];
 
-  const origin = (await headers()).get("origin") ?? site.url;
+  const origin = site.url;
   const bookingUrl = `${origin}/booking/${bookingToken}`;
   const reg = { first_name: c.first_name, reference: row.reference, status: row.status };
   const meta = { registrationId: row.registration_id, eventId: event.id };
