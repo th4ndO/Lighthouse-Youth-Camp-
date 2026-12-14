@@ -9,8 +9,9 @@ export const metadata: Metadata = { title: "Gallery", description: "Photos from 
 export default async function GalleryPage() {
   const albums = await getAlbums();
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8">
-      <PageHeader className="px-0" title="Gallery" intro="Photos from our camps and events." />
+    <>
+      <PageHeader title="Gallery" intro="Photos from our camps and events." />
+    <div className="mx-auto max-w-5xl px-5 pb-16">
       {albums.length === 0 ? (
         <p className="card mx-auto max-w-xl text-center">No photos yet. Check back after camp!</p>
       ) : (
@@ -34,5 +35,6 @@ export default async function GalleryPage() {
         </ul>
       )}
     </div>
+    </>
   );
 }

@@ -23,7 +23,7 @@ export default async function ProgrammePage({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <PageHeader title="Programme" intro={`${event.name} · ${formatDateRange(event.starts_at, event.ends_at)}`} />
+      <PageHeader title="Programme" crumbs={[{ href: "/events", label: "Events" }, { href: `/events/${event.slug}`, label: event.name }]} intro={`${event.name} · ${formatDateRange(event.starts_at, event.ends_at)}`} />
       <div className="mx-auto max-w-2xl px-5 py-8">
         {sessions.length === 0 ? (
           <p className="card">The programme hasn&apos;t been published yet. Check back closer to the time.</p>

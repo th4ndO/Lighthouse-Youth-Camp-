@@ -19,8 +19,9 @@ async function load() {
 export default async function TestimoniesPage() {
   const items = await load();
   return (
-    <div className="mx-auto max-w-xl px-5 py-8">
-      <PageHeader className="px-0" title="Testimonies" intro="What God has done at camp, in campers' own words." />
+    <>
+      <PageHeader title="Testimonies" intro="What God has done at camp, in campers' own words." />
+    <div className="mx-auto max-w-xl px-5 pb-16">
       {items.length === 0 ? (
         <p className="card">No stories yet. Be the first to share yours below.</p>
       ) : (
@@ -38,5 +39,6 @@ export default async function TestimoniesPage() {
         <div className="mt-3"><TestimonyForm /></div>
       </section>
     </div>
+    </>
   );
 }

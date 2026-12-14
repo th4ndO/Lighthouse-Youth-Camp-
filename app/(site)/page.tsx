@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Backpack, BookOpen, CalendarDays, HelpCircle, MapPin, Phone, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Backpack, BookOpen, CalendarDays, HelpCircle, MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { YearTag } from "@/components/year-tag";
 import { Button } from "@/components/ui/button";
@@ -48,60 +48,71 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-      <section className="relative overflow-hidden">
-      <div className="hero-in mx-auto flex max-w-6xl flex-col items-center px-6 pb-14 pt-8 text-center lg:pt-2">
-        <div className="relative p-[34px]" /* clear space for a 200px emblem */>
-          {/* Light sweeping round behind the emblem, like a lighthouse beam. Decoration only. */}
-          <span aria-hidden className="beam" />
-          <span aria-hidden className="halo" />
-          <div className="float-slow relative">
-            <Logo variant="emblem-full" width={200} priority />
+      <section className="relative overflow-hidden border-b border-teal/10">
+        <div className="hero-in mx-auto grid max-w-6xl items-center gap-6 px-6 pb-14 pt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
+          {/* Text: left on computers, first on phones. */}
+          <div className="flex flex-col items-start text-left">
+            {next ? (
+              <>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                  {site.church} · {site.city}
+                </p>
+                <HeroTitle className="mt-4 text-5xl text-coral-deep sm:text-7xl">{next.name}</HeroTitle>
+                {next.theme && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">{next.theme}</p>}
+                <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-lg">
+                  <li className="flex items-center gap-2">
+                    <CalendarDays aria-hidden className="size-5" /> {formatDateRange(next.starts_at, next.ends_at)}
+                  </li>
+                  {next.venue_name && (
+                    <li className="flex items-center gap-2">
+                      <MapPin aria-hidden className="size-5" /> {next.venue_name}
+                    </li>
+                  )}
+                </ul>
+                {state && <StatusBadge state={state} className="mt-4" />}
+
+                {state !== "live" && <Countdown to={next.starts_at} className="mt-7" />}
+
+                <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row">
+                  <RegisterCta event={next} />
+                  <Button asChild size="lg" variant="outline">
+                    <Link href={`/events/${next.slug}`}>Event details</Link>
+                  </Button>
+                </div>
+                {left !== null && (state === "open" || state === "closing_soon") && (
+                  <p className="mt-3 font-semibold">{left} spots left</p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                  {site.church} · {site.city}
+                </p>
+                <h1 className="mt-4 text-5xl text-coral-deep sm:text-7xl">Faith. Fun. Fellowship.</h1>
+                <p className="mt-4 max-w-md text-lg">
+                  Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
+                </p>
+                <Button asChild size="lg" className="mt-8">
+                  <Link href="/news">See the latest news</Link>
+                </Button>
+              </>
+            )}
+          </div>
+
+          {/* Emblem with the light beam behind it: right on computers, below the text on phones. */}
+          <div className="flex flex-col items-center">
+            <div className="relative p-[34px]" /* clear space for the emblem */>
+              <span aria-hidden className="beam" />
+              <span aria-hidden className="halo" />
+              <div className="float-slow relative">
+                <Logo variant="emblem-full" width={200} priority className="lg:hidden" />
+                <Logo variant="emblem-full" width={320} priority className="hidden lg:block" />
+              </div>
+            </div>
+            {/* Year tag under the logo, about 1/5 of its width away (Brand Guide p.08) */}
+            {next && <YearTag year={formatYear(next.starts_at)} prefix={next.year_tag?.split(" ")[0] ?? "Camp"} className="mt-1" />}
           </div>
         </div>
-
-        {next ? (
-          <>
-            {/* Year tag under the logo, about 1/5 of its width away (Brand Guide p.08) */}
-            <YearTag year={formatYear(next.starts_at)} prefix={next.year_tag?.split(" ")[0] ?? "Camp"} className="mt-1" />
-            {next.theme && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">{next.theme}</p>}
-
-            <HeroTitle className="mt-8 max-w-2xl text-5xl text-coral-deep sm:text-6xl">{next.name}</HeroTitle>
-            <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-lg">
-              <li className="flex items-center gap-2">
-                <CalendarDays aria-hidden className="size-5" /> {formatDateRange(next.starts_at, next.ends_at)}
-              </li>
-              {next.venue_name && (
-                <li className="flex items-center gap-2">
-                  <MapPin aria-hidden className="size-5" /> {next.venue_name}
-                </li>
-              )}
-            </ul>
-            {state && <StatusBadge state={state} className="mt-4" />}
-
-            {state !== "live" && <Countdown to={next.starts_at} className="mt-8" />}
-
-            <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-              <RegisterCta event={next} />
-              <Button asChild size="lg" variant="outline">
-                <Link href={`/events/${next.slug}`}>Event details</Link>
-              </Button>
-            </div>
-            {left !== null && (state === "open" || state === "closing_soon") && (
-              <p className="mt-3 font-semibold">{left} spots left</p>
-            )}
-          </>
-        ) : (
-          <>
-            <h1 className="mt-6 max-w-2xl text-5xl text-coral-deep sm:text-6xl">Faith. Fun. Fellowship.</h1>
-            <p className="mt-4 max-w-md text-lg">
-              Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
-            </p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href="/news">See the latest news</Link>
-            </Button>
-          </>
-        )}
-      </div>
       </section>
 
       <section aria-labelledby="pillars" className="bg-teal text-cream">
@@ -161,20 +172,27 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="bg-teal text-cream">
-        <div className="mx-auto max-w-6xl px-6 py-12">
-          <h2 data-reveal className="text-4xl text-coral">Quick links</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+      <section aria-labelledby="plan" className="border-t border-teal/10">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div data-reveal className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em]">Getting ready</p>
+            <h2 id="plan" className="mt-2 text-5xl">Plan for camp</h2>
+            <p className="mt-3 text-lg">Everything campers and parents need to know before camp.</p>
+          </div>
+          <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { href: "/what-to-bring", label: "What to bring", Icon: Backpack },
-              { href: "/faq", label: "FAQs", Icon: HelpCircle },
-              { href: "/contact", label: "Contact us", Icon: Phone },
-            ].map(({ href, label, Icon }, i) => (
-              <li key={href} data-reveal style={{ "--reveal-delay": `${i * 0.1}s` } as React.CSSProperties}>
-                <Link href={href} className="lift group flex min-h-16 items-center gap-3 rounded-card bg-cream/10 px-5 text-lg font-semibold hover:bg-cream/15">
-                  <Icon aria-hidden className="size-6 text-mustard" />
-                  {label}
-                  <ArrowRight aria-hidden className="ml-auto size-5 text-cream/70 transition-transform group-hover:translate-x-1" />
+              { href: "/what-to-expect", label: "What to expect", text: "What a weekend at camp looks like, from morning to night.", Icon: Sparkles },
+              { href: "/what-to-bring", label: "What to bring", text: "A packing list you can tick off as you go.", Icon: Backpack },
+              { href: "/parents", label: "For parents", text: "Consent, supervision, medical care, costs and how to reach us.", Icon: ShieldCheck },
+              { href: "/faq", label: "FAQs", text: "Quick answers to the questions we get most.", Icon: HelpCircle },
+            ].map(({ href, label, text, Icon }, i) => (
+              <li key={href} data-reveal style={{ "--reveal-delay": `${i * 0.1}s` } as React.CSSProperties} className="border-t-4 border-mustard pt-5">
+                <Icon aria-hidden className="size-7 text-coral-deep" />
+                <h3 className="mt-3 text-3xl">{label}</h3>
+                <p className="mt-2 text-lg">{text}</p>
+                <Link href={href} className="group mt-3 inline-flex min-h-11 items-center gap-1 font-semibold underline">
+                  Read more<span className="sr-only">: {label}</span>
+                  <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </li>
             ))}

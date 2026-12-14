@@ -19,13 +19,15 @@ export default async function FeedbackPage({ params }: { params: Promise<{ slug:
   if (!ev) notFound();
   const open = feedbackOpen(ev);
   return (
-    <div className="mx-auto max-w-xl px-5 py-8">
-      <PageHeader className="px-0" title="How was it?" intro={`Tell us about ${ev.name}. It's anonymous: we don't ask for your name or email.`} />
+    <>
+      <PageHeader crumbs={[{ href: "/events", label: "Events" }, { href: `/events/${ev.slug}`, label: ev.name }]} title="How was it?" intro={`Tell us about ${ev.name}. It's anonymous: we don't ask for your name or email.`} />
+    <div className="mx-auto max-w-xl px-5 pb-16">
       {open ? (
         <FeedbackForm action={sendFeedback.bind(null, ev.id)} />
       ) : (
         <p className="card">Feedback opens when the event starts. <Link href={`/events/${ev.slug}`} className="font-semibold underline">Back to the event</Link></p>
       )}
     </div>
+    </>
   );
 }

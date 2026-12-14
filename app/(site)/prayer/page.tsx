@@ -19,8 +19,9 @@ async function wall() {
 export default async function PrayerPage() {
   const items = await wall();
   return (
-    <div className="mx-auto max-w-xl px-5 py-8">
-      <PageHeader className="px-0" title="Prayer" intro="Send a request to our prayer team. Only the team reads it, and requests are deleted after 90 days." />
+    <>
+      <PageHeader title="Prayer" intro="Send a request to our prayer team. Only the team reads it, and requests are deleted after 90 days." />
+    <div className="mx-auto max-w-xl px-5 pb-16">
       <PrayerForm />
       <section className="mt-10" aria-labelledby="wall">
         <h2 id="wall" className="text-3xl">Prayer wall</h2>
@@ -38,5 +39,6 @@ export default async function PrayerPage() {
         )}
       </section>
     </div>
+    </>
   );
 }
