@@ -88,7 +88,10 @@ export default async function HomePage() {
                 <p className="hidden text-sm font-semibold uppercase tracking-[0.2em] lg:block">
                   {site.church} · {site.city}
                 </p>
-                <h1 className="mt-6 lg:mt-4 text-5xl text-coral-deep sm:text-7xl">Faith. Fun. Fellowship.</h1>
+                {/* Two colours only: sage and mustard are too faint as text on cream (Brand Guide). */}
+                <h1 className="mt-6 lg:mt-4 text-5xl text-teal sm:text-7xl">
+                  Faith. <span className="text-coral-deep">Fun.</span> Fellowship.
+                </h1>
                 <p className="mt-4 max-w-md text-lg">
                   Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
                 </p>
