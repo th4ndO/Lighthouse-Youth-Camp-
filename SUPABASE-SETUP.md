@@ -12,7 +12,7 @@ clearly marked SAMPLE data, which is safe but not real.
 | Vercel team | `team_7iL1yrOnIknhqSYPcwGQNhg3` |
 | Vercel project | `lighthouseyouthcamp` (`prj_jF9VHyZ4bgOfKEkNS1aGWDzSnOlF`) |
 | GitHub repo / branch | `th4ndO/Lighthouse-Youth-Camp-`, branch `phase-5-extras` (all 5 phases) |
-| Schema | `supabase/migrations/` (6 files, apply in name order) |
+| Schema | `supabase/migrations/` (8 files, apply in name order) |
 | Sample data | `supabase/seed.sql`: **do not** load into the live project |
 
 ## Part 1: for you (the owner), about 2 minutes
