@@ -30,6 +30,8 @@ export default function PrivacyPage() {
           <li><strong>Health information</strong> (optional): allergies, diet, medical conditions and medication, so leaders can keep you safe.</li>
           <li><strong>Parent or guardian consent</strong> for under-18s: who consented, to what, and when.</li>
           <li><strong>Proof of payment</strong>: to confirm your booking.</li>
+          <li><strong>Questions for speakers, prayer requests, testimonies and feedback</strong>: only what you choose to type. A name is optional (feedback has none). We don&apos;t ask for contact details.</li>
+          <li><strong>Poll votes</strong>: anonymous. A cookie on your phone stops double votes; we store only a scrambled version of it.</li>
         </ul>
         <p>We only collect what we need. We don&apos;t sell or share your information for marketing.</p>
 
@@ -38,12 +40,15 @@ export default function PrivacyPage() {
           <li>Health information: only admin leaders. Every time it&apos;s opened, that is logged.</li>
           <li>Check-in volunteers see only your name and ticket.</li>
           <li>Volunteers who post news and photos can&apos;t see personal details.</li>
-          <li>We never publish who is registered. Photos are only published of people with media consent.</li>
+          <li>Prayer requests: only admin leaders (the prayer team). One goes on the public prayer wall only if you ticked that box and a leader approves it.</li>
+          <li>Questions and testimonies show publicly only after a leader approves them.</li>
+          <li>We never publish who is registered. We don&apos;t publish photos of under-18s without a parent&apos;s OK, and we&apos;ll take down any photo of you if you ask.</li>
         </ul>
 
         <h2>How long we keep it</h2>
         <ul>
           <li>Health information is deleted automatically 30 days after the event ends.</li>
+          <li>Prayer requests are deleted automatically 90 days after they&apos;re sent.</li>
           <li>Registrations are anonymised after <Placeholder>[2 YEARS]</Placeholder>.</li>
         </ul>
 

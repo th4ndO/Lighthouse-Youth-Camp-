@@ -20,11 +20,20 @@ replace them with guesses.
 | `[ANSWER: are visitors from other churches welcome?]` | FAQs | Needed |
 | `[WHAT'S INCLUDED]` (per event) | Event page cost box | Needed |
 | `[NAME, EMAIL]` of the information officer, data region wording | Privacy policy | Needed |
-| Photos from past camps (with media consent) | Gallery (Phase 5) | Needed |
+| Photos from past camps (with media consent) | Gallery: upload in Admin → Gallery | Needed |
 | Names and emails of the first admins | Admin access | Needed |
 | `[CHURCH TO APPROVE WORDING]` | Privacy policy and consent wording: needs sign-off from the church's information officer or a lawyer (POPIA) | Needed before launch |
 | `[2 YEARS]` | How long before old registrations are anonymised | Confirm |
-| Language toggle? `[CONFIRM IF NEEDED]` | Phase 5 | Confirm |
+| Language toggle? `[CONFIRM IF NEEDED]` | Not built | Confirm |
+| `[CONFIRM DATA REGION AND CROSS-BORDER TRANSFER WORDING]` | Privacy policy | Needed |
+| Sender address for emails (`EMAIL_FROM`) and a Resend account | Emails are only logged until then | Decide |
+
+## Decisions needed (not built yet)
+- **Online card payments (Yoco)**: has fees per transaction. EFT works today.
+- **Push notifications**: free, but asks campers' phones for permission; announcements and
+  the live programme cover most of it today.
+- **Discount codes, group/family registration**: say if you want these.
+- **Verse of the day**: needs a list of verses chosen by the church.
 
 ## How placeholders show on the site
 Unfilled placeholders are highlighted in mustard on the page, so nobody
