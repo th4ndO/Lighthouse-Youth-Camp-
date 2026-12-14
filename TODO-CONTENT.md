@@ -12,6 +12,7 @@ replace them with guesses.
 | `[CONFIRM AGE RANGE]` | Event age range (brief says roughly 12-25) | Confirm |
 | Next camp: dates, `[VENUE]`, address, cost, deposit, capacity, theme | Event page | Needed |
 | Speakers: names, photos, bios | Speakers pages | Needed |
+| Leaders: main pastor and youth leaders' names, roles, photos (with consent), short bios | About page, "Our leaders": add in Admin → Leaders | Needed |
 | Programme for the next camp | Live programme | Needed |
 | Code of conduct, "What to bring" list | Info pages | Needed |
 | `[ABOUT TEXT]`, `[VISION STATEMENT]` | About page | Needed |

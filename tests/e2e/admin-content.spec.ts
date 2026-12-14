@@ -86,3 +86,35 @@ test("editor manages a speaker, a post and the announcement bar; can't reach adm
   await page.locator("li", { hasText: id }).getByRole("button", { name: "End now" }).click();
   await expect(page.locator("li", { hasText: id }).getByText("Ended")).toBeVisible();
 });
+
+test("editor adds the main leader and a team member; About shows them in order", async ({ page }) => {
+  const id = uniq();
+  await signInAs(page, "editor");
+
+  // The main leader is unique: whoever was lead before gets cleared on save.
+  await page.goto("/admin/leaders/new");
+  await page.getByLabel("Name").fill(`Pastor ${id}`);
+  await page.getByLabel("Role").fill("Senior Pastor");
+  await page.getByLabel("Main leader / pastor").check();
+  await page.getByLabel("Short bio").fill("Leads the church.");
+  await page.getByRole("button", { name: "Add leader" }).click();
+  await page.waitForURL(/\/admin\/leaders\?saved=1/);
+
+  await page.goto("/admin/leaders/new");
+  await page.getByLabel("Name").fill(`Leader ${id}`);
+  await page.getByLabel("Role").fill("Youth Leader");
+  await page.getByRole("button", { name: "Add leader" }).click();
+  await page.waitForURL(/\/admin\/leaders\?saved=1/);
+
+  const { data: leads } = await db().from("leaders").select("name").eq("is_lead", true);
+  expect(leads?.map((l) => l.name)).toEqual([`Pastor ${id}`]);
+
+  await page.goto("/about");
+  const lead = page.getByTestId("lead-leader");
+  await expect(lead.getByRole("heading", { name: `Pastor ${id}` })).toBeVisible();
+  await expect(lead.getByText("Senior Pastor")).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Leader ${id}` })).toBeVisible();
+
+  // Clean up so other runs start with a clear "main leader" slot.
+  await db().from("leaders").delete().in("name", [`Pastor ${id}`, `Leader ${id}`]);
+});

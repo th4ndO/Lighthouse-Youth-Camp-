@@ -60,6 +60,16 @@ export type Speaker = {
   photo: string | null;
 };
 
+export type Leader = {
+  id: string;
+  name: string;
+  role: string;
+  bio: string | null;
+  photo: string | null;
+  is_lead: boolean;
+  sort_order: number;
+};
+
 export type PostCategory = "announcement" | "camp_update" | "testimony" | "recap";
 
 export type Post = {

@@ -4,7 +4,7 @@
  * [PLACEHOLDER]. Dates are generated relative to "now" so the preview always
  * shows an upcoming event and a past one. Keep in step with supabase/seed.sql.
  */
-import type { Announcement, CampEvent, CampSession, Post, Speaker } from "./types";
+import type { Announcement, CampEvent, CampSession, Leader, Post, Speaker } from "./types";
 
 const DAY = 86_400_000;
 
@@ -30,6 +30,13 @@ const pastYear = new Date(sast(pastStart, 16)).getUTCFullYear();
 export const sampleSpeakers: Speaker[] = [
   { id: "spk-1", slug: "sample-speaker-one", name: "SAMPLE: Speaker One", title: "[TITLE]", church: "[CHURCH]", bio: "Sample bio. Replace with a real speaker's short bio once the church sends it.", photo: null },
   { id: "spk-2", slug: "sample-speaker-two", name: "SAMPLE: Speaker Two", title: "[TITLE]", church: "[CHURCH]", bio: "Sample bio. Replace with a real speaker's short bio once the church sends it.", photo: null },
+];
+
+export const sampleLeaders: Leader[] = [
+  { id: "ldr-1", name: "SAMPLE: Lead Pastor", role: "[ROLE, e.g. Senior Pastor]", bio: "Sample bio. Replace with the pastor's own short bio once the church sends it.", photo: null, is_lead: true, sort_order: 0 },
+  { id: "ldr-2", name: "SAMPLE: Youth Leader One", role: "[ROLE]", bio: null, photo: null, is_lead: false, sort_order: 1 },
+  { id: "ldr-3", name: "SAMPLE: Youth Leader Two", role: "[ROLE]", bio: null, photo: null, is_lead: false, sort_order: 2 },
+  { id: "ldr-4", name: "SAMPLE: Youth Leader Three", role: "[ROLE]", bio: null, photo: null, is_lead: false, sort_order: 3 },
 ];
 
 export const sampleEvents: CampEvent[] = [

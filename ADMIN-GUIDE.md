@@ -8,7 +8,7 @@ and password an admin gave you.
 | | Admin | Editor | Check-in volunteer |
 |---|---|---|---|
 | Events (create, publish, duplicate) | ✓ | | |
-| Programme, news, announcements, speakers | ✓ | ✓ | |
+| Programme, news, announcements, speakers, leaders | ✓ | ✓ | |
 | Live Q&A and polls, gallery, testimonies | ✓ | ✓ | |
 | Registrations, payments, health info, exports, group emails | ✓ | | |
 | Prayer requests, feedback, Emails | ✓ | | |
@@ -45,11 +45,16 @@ ticket.
    changed sessions get an **Updated** badge. Press **Clear "Updated" badges** when things
    have settled.
 
-### News, announcements and speakers
+### News, announcements, speakers and leaders
 - **News**: write a post, then choose Draft, Publish now, or Schedule.
 - **Announcements**: the bar at the top of every page. Choose **Urgent** for things like a
   late bus. Press **End now** when it no longer applies.
 - **Speakers**: name, photo and bio. Big photos are resized automatically.
+- **Leaders**: the people shown under **Our leaders** on the About page. Each has a name,
+  role (e.g. "Senior Pastor"), short bio and photo. Tick **Main leader / pastor** for the
+  person shown large at the top; only one person can have it, so ticking it for someone
+  new moves it from whoever had it. **Order** sets the order of everyone else (lower
+  numbers first). Only use photos the person has agreed to share.
 
 ---
 

@@ -184,6 +184,15 @@ export const speakerSchema = z.object({
   photo: image,
 });
 
+export const leaderSchema = z.object({
+  name: req(80),
+  role: req(80),
+  bio: opt(2000),
+  photo: image,
+  is_lead: checkbox,
+  sort_order: z.coerce.number().int().min(0).max(999).default(0),
+});
+
 export const POST_CATEGORIES = [
   { value: "announcement", label: "Announcement" },
   { value: "camp_update", label: "Camp update" },

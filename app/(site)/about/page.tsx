@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { PageHeader, Placeholder } from "@/components/content/page-header";
 import { Button } from "@/components/ui/button";
-import { site } from "@/lib/site";
+import { isPlaceholder, site } from "@/lib/site";
+import { PersonAvatar } from "@/components/person-avatar";
+import { getLeaders } from "@/lib/data/public";
 
 export const metadata = { title: "About us", description: `Who we are: the youth camp of ${site.church}, ${site.city}.` };
 
@@ -14,7 +16,10 @@ const MEANING = [
   { title: "Faith · Fun · Fellowship", body: "What camp is about: growing in faith, enjoying every moment, and doing life together as a church family." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const leaders = await getLeaders();
+  const lead = leaders.find((l) => l.is_lead);
+  const team = leaders.filter((l) => !l.is_lead);
   return (
     <>
       <PageHeader title="About us" intro={`${site.name} is the youth ministry of ${site.church} in ${site.city}.`} />
@@ -31,6 +36,44 @@ export default function AboutPage() {
           <p className="mt-4 text-lg"><Placeholder>[VISION STATEMENT]</Placeholder></p>
         </section>
       </div>
+
+      {leaders.length > 0 && (
+        <section aria-labelledby="leaders" className="border-t border-teal/10">
+          <div className="mx-auto max-w-6xl px-5 py-16">
+            <div data-reveal className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em]">The people behind camp</p>
+              <h2 id="leaders" className="mt-2 text-5xl">Our leaders</h2>
+              <span className="mustard-rule mt-4" aria-hidden />
+            </div>
+
+            {lead && (
+              <article data-testid="lead-leader" data-reveal className="mt-10 grid items-center gap-8 rounded-card bg-white p-8 shadow-card sm:grid-cols-[auto_1fr] sm:p-10">
+                <PersonAvatar name={lead.name} photo={lead.photo} size={200} className="mx-auto ring-4 ring-mustard sm:mx-0" />
+                <div className="text-center sm:text-left">
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-coral-deep">
+                    <Role role={lead.role} />
+                  </p>
+                  <h3 className="mt-2 text-4xl sm:text-5xl">{lead.name}</h3>
+                  {lead.bio && <p className="mt-4 text-lg">{lead.bio}</p>}
+                </div>
+              </article>
+            )}
+
+            {team.length > 0 && (
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {team.map((l, i) => (
+                  <li key={l.id} data-reveal style={{ "--reveal-delay": `${(i % 3) * 0.1}s` } as React.CSSProperties} className="card lift flex flex-col items-center text-center">
+                    <PersonAvatar name={l.name} photo={l.photo} size={120} />
+                    <h3 className="mt-4 text-2xl">{l.name}</h3>
+                    <p className="mt-1 font-semibold"><Role role={l.role} /></p>
+                    {l.bio && <p className="mt-3">{l.bio}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="logo" className="bg-teal text-cream">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 lg:grid-cols-[auto_1fr] lg:gap-16">
@@ -63,4 +106,8 @@ export default function AboutPage() {
       </section>
     </>
   );
+}
+
+function Role({ role }: { role: string }) {
+  return isPlaceholder(role) ? <Placeholder>{role}</Placeholder> : <>{role}</>;
 }

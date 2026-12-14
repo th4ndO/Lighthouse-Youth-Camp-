@@ -12,7 +12,7 @@ clearly marked SAMPLE data, which is safe but not real.
 | Vercel team | `team_7iL1yrOnIknhqSYPcwGQNhg3` |
 | Vercel project | `lighthouseyouthcamp` (`prj_jF9VHyZ4bgOfKEkNS1aGWDzSnOlF`) |
 | GitHub repo / branch | `th4ndO/Lighthouse-Youth-Camp-`, branch `phase-5-extras` (all 5 phases) |
-| Schema | `supabase/migrations/` (5 files, apply in name order) |
+| Schema | `supabase/migrations/` (6 files, apply in name order) |
 | Sample data | `supabase/seed.sql`: **do not** load into the live project |
 
 ## Part 1: for you (the owner), about 2 minutes
@@ -43,7 +43,7 @@ Stop and tell the owner if any step fails. Don't guess or work around it.
    `supabase/migrations/`, in name order, with the file name (without the date and
    `.sql`) as the migration name. Don't load `seed.sql`.
 4. **Verify.**
-   - There should be 23 tables in `public`, all with row-level security on:
+   - There should be 24 tables in `public`, all with row-level security on:
      `select count(*) from pg_tables where schemaname='public' and not rowsecurity;` must be 0.
    - Buckets `proof-of-payment` (private) and `media` must exist in `storage.buckets`.
    - Run `get_advisors` (security, then performance). Fix anything the migrations

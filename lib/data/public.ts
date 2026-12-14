@@ -7,10 +7,11 @@ import {
   sampleEvents,
   samplePosts,
   sampleSessions,
+  sampleLeaders,
   sampleSpeakers,
   sampleSpotsTaken,
 } from "./sample";
-import type { Announcement, CampEvent, CampSession, Post, Speaker } from "./types";
+import type { Announcement, CampEvent, CampSession, Leader, Post, Speaker } from "./types";
 
 /**
  * Public, non-personal reads. Uses the anon key with no cookies, so pages stay
@@ -78,6 +79,15 @@ export const getSpeakers = cache(async (): Promise<Speaker[]> => {
   const { data, error } = await db().from("speakers").select("id, slug, name, title, church, bio, photo").order("name");
   if (error) throw error;
   return (data ?? []) as Speaker[];
+});
+
+/** About page leaders: the main leader / pastor first, then the team in the order the church set. */
+export const getLeaders = cache(async (): Promise<Leader[]> => {
+  if (usingSampleData) return sampleLeaders;
+  const { data, error } = await db().from("leaders").select("id, name, role, bio, photo, is_lead, sort_order")
+    .order("is_lead", { ascending: false }).order("sort_order").order("name");
+  if (error) throw error;
+  return (data ?? []) as Leader[];
 });
 
 export const getSpeaker = cache(async (slug: string) => (await getSpeakers()).find((s) => s.slug === slug) ?? null);
