@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Backpack, CalendarDays, HelpCircle, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Backpack, BookOpen, CalendarDays, HelpCircle, MapPin, Phone, Sparkles, Users } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { YearTag } from "@/components/year-tag";
 import { Button } from "@/components/ui/button";
@@ -48,9 +48,15 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-      <section className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-14 pt-8 text-center lg:pt-2">
-        <div className="p-[34px]" /* clear space for a 200px emblem */>
-          <Logo variant="emblem-full" width={200} priority />
+      <section className="relative overflow-hidden">
+      <div className="hero-in mx-auto flex max-w-6xl flex-col items-center px-6 pb-14 pt-8 text-center lg:pt-2">
+        <div className="relative p-[34px]" /* clear space for a 200px emblem */>
+          {/* Light sweeping round behind the emblem, like a lighthouse beam. Decoration only. */}
+          <span aria-hidden className="beam" />
+          <span aria-hidden className="halo" />
+          <div className="float-slow relative">
+            <Logo variant="emblem-full" width={200} priority />
+          </div>
         </div>
 
         {next ? (
@@ -95,11 +101,35 @@ export default async function HomePage() {
             </Button>
           </>
         )}
+      </div>
+      </section>
+
+      <section aria-labelledby="pillars" className="bg-teal text-cream">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <p data-reveal className="text-sm font-semibold uppercase tracking-[0.2em] text-mustard">What camp is about</p>
+          <h2 id="pillars" data-reveal className="mt-2 text-5xl text-cream">Faith. Fun. Fellowship.</h2>
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { Icon: BookOpen, title: "Faith", text: "Worship, Bible teaching and time to pray, so you go home closer to Jesus." },
+              { Icon: Sparkles, title: "Fun", text: "Games, challenges, music and late-night laughs you'll talk about all year." },
+              { Icon: Users, title: "Fellowship", text: "Make friends, find your people, and grow together with your youth group." },
+            ].map(({ Icon, title, text }, i) => (
+              <li key={title} data-reveal style={{ "--reveal-delay": `${i * 0.12}s` } as React.CSSProperties}
+                className="lift rounded-card bg-cream/10 p-6 ring-1 ring-cream/10 hover:bg-cream/15">
+                <span className="inline-flex size-12 items-center justify-center rounded-full bg-mustard text-teal">
+                  <Icon aria-hidden className="size-6" />
+                </span>
+                <h3 className="mt-4 text-3xl text-cream">{title}</h3>
+                <p className="mt-2 text-lg text-cream/90">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {posts.length > 0 && (
-        <section className="mx-auto max-w-6xl px-6 pb-14">
-          <div className="flex items-end justify-between gap-4">
+        <section className="mx-auto max-w-6xl px-6 py-14">
+          <div data-reveal className="flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
             <h2 className="text-4xl">Latest news</h2>
             <Link href="/news" className="flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap font-semibold underline">
               All news <ArrowRight aria-hidden className="size-4" />
@@ -116,7 +146,7 @@ export default async function HomePage() {
       {others.length > 0 && (
         <section className="bg-sage-light/60">
           <div className="mx-auto max-w-6xl px-6 py-14">
-            <div className="flex items-end justify-between gap-4">
+            <div data-reveal className="flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
               <h2 className="text-4xl">Also coming up</h2>
               <Link href="/events" className="flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap font-semibold underline">
                 All events <ArrowRight aria-hidden className="size-4" />
@@ -133,28 +163,39 @@ export default async function HomePage() {
 
       <section className="bg-teal text-cream">
         <div className="mx-auto max-w-6xl px-6 py-12">
-          <h2 className="text-4xl text-coral">Quick links</h2>
+          <h2 data-reveal className="text-4xl text-coral">Quick links</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-3">
             {[
               { href: "/what-to-bring", label: "What to bring", Icon: Backpack },
               { href: "/faq", label: "FAQs", Icon: HelpCircle },
               { href: "/contact", label: "Contact us", Icon: Phone },
-            ].map(({ href, label, Icon }) => (
-              <li key={href}>
-                <Link href={href} className="flex min-h-16 items-center gap-3 rounded-card bg-cream/10 px-5 text-lg font-semibold hover:bg-cream/15">
+            ].map(({ href, label, Icon }, i) => (
+              <li key={href} data-reveal style={{ "--reveal-delay": `${i * 0.1}s` } as React.CSSProperties}>
+                <Link href={href} className="lift group flex min-h-16 items-center gap-3 rounded-card bg-cream/10 px-5 text-lg font-semibold hover:bg-cream/15">
                   <Icon aria-hidden className="size-6 text-mustard" />
                   {label}
-                  <ArrowRight aria-hidden className="ml-auto size-5 text-cream/70" />
+                  <ArrowRight aria-hidden className="ml-auto size-5 text-cream/70 transition-transform group-hover:translate-x-1" />
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-8 max-w-lg text-cream/90">
-            {site.name} is the youth ministry of {site.church}, {site.city}.{" "}
-            <Link href="/about" className="font-semibold text-cream underline">
-              Find out more
-            </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="contact-cta" className="relative overflow-hidden">
+        <div data-reveal className="mx-auto flex max-w-6xl flex-col items-center px-6 py-16 text-center">
+          <h2 id="contact-cta" className="text-5xl">Got questions?</h2>
+          <p className="mt-3 max-w-lg text-lg">
+            {site.name} is the youth ministry of {site.church}, {site.city}. Parents, campers and leaders: we&apos;d love to hear from you.
           </p>
+          <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+            <Button asChild size="lg">
+              <Link href="/contact">Contact us</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/about">About us</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </>

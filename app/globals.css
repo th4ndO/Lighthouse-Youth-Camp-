@@ -57,3 +57,136 @@
     @apply border-l-2 border-mustard pl-4 italic;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Motion. Everything here is switched off for people who ask their phone for
+   reduced motion, and content is never hidden unless JavaScript is running.
+   --------------------------------------------------------------------------- */
+@layer base {
+  /* No lonely last word ("ALSO COMING / UP") on headings */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@keyframes lyc-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lyc-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes lyc-glow {
+  0%, 100% { opacity: 0.35; transform: scale(0.96); }
+  50% { opacity: 0.6; transform: scale(1.04); }
+}
+@keyframes lyc-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@layer components {
+  /* Hero entrance: children fade up one after another */
+  .hero-in > * {
+    animation: lyc-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-in > *:nth-child(1) { animation-delay: 0.05s; }
+  .hero-in > *:nth-child(2) { animation-delay: 0.15s; }
+  .hero-in > *:nth-child(3) { animation-delay: 0.25s; }
+  .hero-in > *:nth-child(4) { animation-delay: 0.35s; }
+  .hero-in > *:nth-child(5) { animation-delay: 0.45s; }
+  .hero-in > *:nth-child(6) { animation-delay: 0.55s; }
+  .hero-in > *:nth-child(7) { animation-delay: 0.65s; }
+  .hero-in > *:nth-child(n + 8) { animation-delay: 0.75s; }
+
+  /* Lighthouse beam sweeping behind the emblem (a separate shape: the logo itself is untouched) */
+  .beam {
+    position: absolute;
+    inset: -60%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgb(233 196 106 / 0.55) 18deg, transparent 40deg,
+      transparent 180deg, rgb(233 196 106 / 0.4) 198deg, transparent 220deg);
+    border-radius: 9999px;
+    animation: lyc-sweep 14s linear infinite;
+    mask-image: radial-gradient(circle, black 30%, transparent 68%);
+    -webkit-mask-image: radial-gradient(circle, black 30%, transparent 68%);
+    pointer-events: none;
+  }
+  .halo {
+    position: absolute;
+    inset: 4%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(233 196 106 / 0.5), transparent 70%);
+    animation: lyc-glow 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .float-slow {
+    animation: lyc-float 6s ease-in-out infinite;
+  }
+
+  /* Scroll reveal: only hidden once the reveal script has run (html.js-reveal) */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Animated underline for nav links */
+  .nav-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.25s ease;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    background-size: 100% 2px;
+  }
+
+  /* Cards lift a little on hover */
+  .lift {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+  }
+
+  /* The bottom tab bar is for the installed app only; in a browser the site uses the top menu */
+  .app-only {
+    display: none;
+  }
+  @media (display-mode: standalone) {
+    .app-only {
+      display: block;
+    }
+    .app-pad {
+      padding-bottom: 6rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in > *,
+  .beam,
+  .halo,
+  .float-slow {
+    animation: none !important;
+  }
+  .js-reveal [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}

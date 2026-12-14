@@ -6,7 +6,7 @@ import { MORE_LINKS } from "./nav";
 export function SiteFooter() {
   return (
     <footer className="border-t border-cream/15 bg-teal text-cream">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[auto_1fr_1fr]">
+      <div data-reveal className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[auto_1fr_1fr]">
         <div className="p-[25px]" /* clear space: 1/6 of 150px */>
           <Logo variant="emblem-white" width={150} />
         </div>
@@ -34,8 +34,8 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-cream/15">
-        {/* Extra bottom padding on mobile so the fixed tab bar never covers the footer */}
-        <p className="mx-auto max-w-6xl px-6 pb-24 pt-5 text-sm text-cream/80 lg:pb-5">
+        {/* In the installed app, extra bottom padding so the tab bar never covers the footer */}
+        <p className="app-pad mx-auto max-w-6xl px-6 pb-5 pt-5 text-sm text-cream/80">
           © {new Date().getFullYear()} {site.church}
         </p>
       </div>

@@ -7,7 +7,7 @@ import { formatShortDate } from "@/lib/utils";
 export function PostCard({ post, headingLevel = "h3" }: { post: Post; headingLevel?: "h2" | "h3" }) {
   const H = headingLevel;
   return (
-    <article className="card relative flex flex-col gap-2 overflow-hidden transition-shadow hover:shadow-glow">
+    <article data-reveal className="card lift relative flex flex-col gap-2 overflow-hidden hover:shadow-glow">
       {post.cover_image && (
         <Image src={post.cover_image} alt="" width={640} height={360} sizes="(min-width: 768px) 33vw, 100vw" className="-mx-5 -mt-5 mb-2 aspect-video w-[calc(100%+2.5rem)] max-w-none object-cover" />
       )}

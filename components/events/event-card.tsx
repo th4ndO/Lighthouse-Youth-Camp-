@@ -13,7 +13,7 @@ export function EventCard({ event, headingLevel = "h3" }: { event: EventWithSpot
   const H = headingLevel;
   const tagWord = event.year_tag?.split(" ")[0] ?? "Camp";
   return (
-    <article className="card relative flex flex-col gap-3 transition-shadow hover:shadow-glow">
+    <article data-reveal className="card lift relative flex flex-col gap-3 hover:shadow-glow">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <YearTag year={formatYear(event.starts_at)} prefix={tagWord} size="sm" />
         <StatusBadge state={state} />

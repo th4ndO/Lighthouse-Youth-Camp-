@@ -6,6 +6,9 @@ const minute = 60_000;
 test.use({ viewport: { width: 1280, height: 900 } });
 
 test("live programme: Now/Next, updates without reload, reorder, and Happening now on home", async ({ page, browser }) => {
+  // The Now (-1 h) and Next (+2.5 h) sessions must fall on the same SAST day, or reordering them is (rightly) disabled.
+  const sastNow = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  test.skip(sastNow < "01:00" || sastNow >= "21:30", "too close to midnight (SAST) for same-day Now/Next sessions");
   const { id, eventId, slug } = await liveEvent();
 
   const camper = await (await browser.newContext()).newPage();
