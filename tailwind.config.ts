@@ -18,7 +18,7 @@ const config: Config = {
         teal: { DEFAULT: "#264653", 50: "#EEF3F4", 100: "#D5E1E4", 700: "#1D3640", 900: "#142730" },
         coral: { DEFAULT: "#E07A5F", deep: "#C8553D" },
         mustard: "#E9C46A",
-        sage: { DEFAULT: "#84B59F", light: "#DCEBE3", deep: "#4D7F69" }, // deep: sage darkened to 4.1:1 on cream, for large text only
+        sage: { DEFAULT: "#84B59F", light: "#DCEBE3" },
         cream: { DEFAULT: "#F6F1E7", dark: "#ECE4D3" },
       },
       fontFamily: {

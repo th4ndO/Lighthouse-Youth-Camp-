@@ -88,9 +88,10 @@ export default async function HomePage() {
                 <p className="hidden text-sm font-semibold uppercase tracking-[0.2em] lg:block">
                   {site.church} · {site.city}
                 </p>
-                {/* Plain sage and mustard are too faint as text on cream, so Fellowship uses sage-deep. */}
+                {/* Fellowship in the beam mustard at the owner's request (Dec 2026). Mustard on cream is
+                    only 1.5:1, below the Brand Guide's text rule; keep it to this large headline. */}
                 <h1 className="mt-6 lg:mt-4 text-5xl text-teal sm:text-7xl">
-                  Faith. <span className="text-coral-deep">Fun.</span> <span className="text-sage-deep">Fellowship.</span>
+                  Faith. <span className="text-coral-deep">Fun.</span> <span className="text-mustard">Fellowship.</span>
                 </h1>
                 <p className="mt-4 max-w-md text-lg">
                   Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
