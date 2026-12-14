@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -13,6 +14,11 @@ export function SiteMenu({ className, tone = "light" }: { className?: string; to
   const pathname = usePathname();
   const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  // The panel is portalled to <body>: inside the sticky bar (which slides with a transform)
+  // a fixed-position panel would be squeezed into the bar's own height.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -48,7 +54,7 @@ export function SiteMenu({ className, tone = "light" }: { className?: string; to
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        aria-controls="site-menu"
+        aria-controls={panelId}
         className={cn(
           "inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold transition-colors",
           tone === "light" ? "text-teal hover:bg-teal/10" : "text-cream hover:bg-cream/10",
@@ -59,13 +65,14 @@ export function SiteMenu({ className, tone = "light" }: { className?: string; to
         <span>Menu</span>
       </button>
 
+      {mounted && createPortal(
       <div className={cn("fixed inset-0 z-[60]", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
         <div
           onClick={() => setOpen(false)}
           className={cn("absolute inset-0 bg-teal-900/60 backdrop-blur-sm transition-opacity duration-300", open ? "opacity-100" : "opacity-0")}
         />
         <div
-          id="site-menu"
+          id={panelId}
           ref={panel}
           role="dialog"
           aria-modal="true"
@@ -130,7 +137,9 @@ export function SiteMenu({ className, tone = "light" }: { className?: string; to
             </Link>
           </div>
         </div>
-      </div>
+      </div>,
+        document.body,
+      )}
     </>
   );
 }
