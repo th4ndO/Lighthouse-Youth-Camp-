@@ -40,9 +40,7 @@ test("live programme: Now/Next, updates without reload, reorder, and Happening n
   await camper.evaluate(() => window.dispatchEvent(new Event("online")));
   const todayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(new Date());
   if (dateKey !== todayKey) {
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short" }).formatToParts(later);
-    const get = (t: string) => parts.find((p) => p.type === t)!.value;
-    await camper.getByRole("tab", { name: new RegExp(`^${get("weekday")} ${get("day")} ${get("month").slice(0, 3)}`) }).click();
+    await camper.getByLabel("Day").selectOption(dateKey);
   }
   const added = camper.getByRole("article").filter({ hasText: `Added ${id}` });
   await expect(added).toBeVisible();

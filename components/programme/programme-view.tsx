@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Star, WifiOff } from "lucide-react";
+import { ChevronDown, Star, WifiOff } from "lucide-react";
 import type { CampSession } from "@/lib/data/types";
 import { nowAndNext, sastDayKey, SESSION_TYPE_LABEL } from "@/lib/programme";
 import { formatTime } from "@/lib/utils";
@@ -155,12 +155,6 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
     nowRef.current.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [active, current.length]);
 
-  // Keep the selected day's tab in view (long events have more tabs than fit).
-  const tabs = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    tabs.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [active]);
-
   const eventOver = sessions.length > 0 && sessions.every((s) => Date.parse(s.ends_at) <= now);
 
   return (
@@ -172,7 +166,7 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
       )}
 
       {(current.length > 0 || next.length > 0) && !eventOver && (
-        <div className="sticky top-2 z-10 mb-5 rounded-2xl bg-teal p-4 text-cream shadow-lg" aria-live="polite">
+        <div className="mb-5 rounded-2xl bg-teal p-4 text-cream" aria-live="polite">
           {current.length > 0 && (
             <p>
               <span className="mr-2 rounded-full bg-mustard px-2 py-0.5 text-sm font-bold text-teal">NOW</span>
@@ -189,42 +183,25 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
         </div>
       )}
 
-      {days.length > 1 && (
-        <div ref={tabs} role="tablist" aria-label="Days" className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
-          {days.map((d) => (
-            <button
-              key={d.key}
-              role="tab"
-              aria-selected={d.key === active}
-              onClick={() => setPicked(d.key)}
-              className={cn(
-                "min-h-11 shrink-0 rounded-full border-2 px-4 font-semibold",
-                d.key === active ? "border-teal bg-teal text-cream" : "border-teal/25 bg-white",
-              )}
-            >
-              {d.short}
-              {d.key === today && <span className="sr-only"> (today)</span>}
-            </button>
-          ))}
-        </div>
-      )}
-
       {sessions.length > 0 && (
-        <div role="group" aria-label="Show" className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
-          {[{ k: "all", l: "Everything" }, { k: "mine", l: `★ My schedule${stars.size ? ` (${stars.size})` : ""}` }, ...typesPresent.map((t) => ({ k: t, l: SESSION_TYPE_LABEL[t] ?? t }))].map((f) => (
-            <button
-              key={f.k}
-              type="button"
-              aria-pressed={filter === f.k}
-              onClick={() => setFilter(f.k)}
-              className={cn(
-                "min-h-11 shrink-0 rounded-full border-2 px-3 text-sm font-semibold",
-                filter === f.k ? "border-teal bg-mustard text-teal" : "border-teal/25 bg-white",
-              )}
-            >
-              {f.l}
-            </button>
-          ))}
+        // Two dropdowns (native selects, so phones open their own picker) instead of rows of chips.
+        <div className={cn("mb-5 grid gap-3", days.length > 1 && "grid-cols-2")}>
+          {days.length > 1 && (
+            <FilterSelect label="Day" value={active} onChange={setPicked}>
+              {days.map((d) => (
+                <option key={d.key} value={d.key}>
+                  {d.short}{d.key === today ? " (today)" : ""}
+                </option>
+              ))}
+            </FilterSelect>
+          )}
+          <FilterSelect label="Show" value={filter} onChange={setFilter} highlight={filter !== "all"}>
+            <option value="all">Everything</option>
+            <option value="mine">★ My schedule{stars.size ? ` (${stars.size})` : ""}</option>
+            {typesPresent.map((t) => (
+              <option key={t} value={t}>{SESSION_TYPE_LABEL[t] ?? t}</option>
+            ))}
+          </FilterSelect>
         </div>
       )}
 
@@ -308,5 +285,29 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
         Times are South African time. {live ? "Changes show up here automatically." : ""} Last updated {formatTime(new Date(asOf))}.
       </p>
     </div>
+  );
+}
+
+function FilterSelect({ label, value, onChange, highlight, children }: {
+  label: string; value: string; onChange: (v: string) => void; highlight?: boolean; children: React.ReactNode;
+}) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1 block text-sm font-semibold">{label}</span>
+      <span className="relative block">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn(
+            "block h-12 w-full appearance-none truncate rounded-xl border-2 bg-white pl-4 pr-10 text-base font-semibold text-teal",
+            "focus:border-teal focus:outline-none focus:ring-4 focus:ring-mustard",
+            highlight ? "border-teal" : "border-teal/25",
+          )}
+        >
+          {children}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2" />
+      </span>
+    </label>
   );
 }

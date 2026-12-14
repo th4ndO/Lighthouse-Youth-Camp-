@@ -213,7 +213,7 @@ test("group email goes once per address and is logged; My schedule stars persist
   // My schedule (phone only, localStorage).
   await page.goto(`/events/${slug}/programme`);
   await page.getByRole("button", { name: `Add to my schedule: Talk ${id}` }).click();
-  await page.getByRole("button", { name: /My schedule/ }).click();
+  await page.getByLabel("Show").selectOption("mine");
   await expect(page.getByRole("heading", { name: `Talk ${id}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: `Games ${id}` })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ask a question & vote" })).toBeVisible();
