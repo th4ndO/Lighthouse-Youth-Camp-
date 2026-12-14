@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
         ],
       },
+      {
+        // Magic-link pages: never leak the token in the Referer header.
+        // Listed last so it overrides the general Referrer-Policy above.
+        source: "/(booking|consent)/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
 };

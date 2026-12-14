@@ -85,7 +85,7 @@ export default async function EventPage({ params }: Props) {
                   {event.price_cents === 0 && event.name.startsWith("SAMPLE") ? <Placeholder>[COST]</Placeholder> : formatRand(event.price_cents)}
                   {event.deposit_cents ? <span className="block">Deposit {formatRand(event.deposit_cents)} to secure your spot</span> : null}
                   {event.allow_pay_at_gate && <span className="block">You can pay at the gate</span>}
-                  <span className="block text-sm">Included: <Placeholder>[WHAT&apos;S INCLUDED]</Placeholder></span>
+                  {event.included && <span className="block text-sm">Included: <V>{event.included}</V></span>}
                 </dd>
               </div>
               <div className="card">

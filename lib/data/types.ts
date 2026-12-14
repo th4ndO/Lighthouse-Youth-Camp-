@@ -22,6 +22,8 @@ export type CampEvent = {
   price_cents: number;
   deposit_cents: number | null;
   allow_pay_at_gate: boolean;
+  included: string | null;
+  departure_info: string | null;
   reg_opens_at: string | null;
   reg_closes_at: string | null;
   status_override: "closed" | "cancelled" | null;

@@ -18,6 +18,14 @@ export const site = {
     address: "[CHURCH ADDRESS]",
     whatsappChannel: "[WHATSAPP CHANNEL LINK]",
   },
+  /** EFT details shown on bookings and emails. The booking reference is the payment reference. */
+  bank: {
+    bankName: "[BANK]",
+    accountName: "[ACCOUNT NAME]",
+    accountNumber: "[ACCOUNT NUMBER]",
+    branchCode: "[BRANCH CODE]",
+    accountType: "[ACCOUNT TYPE]",
+  },
   podcast: {
     name: "L C C Youth Camp",
     spotifyShowId: "0HJV8ysHP2KNKrxhtVDqF8",

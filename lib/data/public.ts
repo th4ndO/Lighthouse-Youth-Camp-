@@ -22,7 +22,7 @@ export const usingSampleData = !isSupabaseConfigured;
 const db = () => createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
 
 const EVENT_COLS =
-  "id, slug, name, type, theme, year_tag, starts_at, ends_at, venue_name, venue_address, map_url, age_min, age_max, capacity, price_cents, deposit_cents, allow_pay_at_gate, reg_opens_at, reg_closes_at, status_override, cover_image, what_to_bring, faqs, published";
+  "id, slug, name, type, theme, year_tag, starts_at, ends_at, venue_name, venue_address, map_url, age_min, age_max, capacity, price_cents, deposit_cents, allow_pay_at_gate, included, departure_info, reg_opens_at, reg_closes_at, status_override, cover_image, what_to_bring, faqs, published";
 
 export type EventWithSpots = CampEvent & { spotsTaken: number };
 
