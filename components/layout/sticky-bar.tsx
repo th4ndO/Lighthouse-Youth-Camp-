@@ -7,8 +7,10 @@ import { SiteMenu } from "./site-menu";
 
 /**
  * Compact bar that slides down once the big header has scrolled away, so the menu
- * and Register are always one tap away. Shows the real horizontal logo at its 300px
- * brand minimum (never a typed "LYC" next to the icon, which would recreate the logo).
+ * and Register are always one tap away. The horizontal logo can't go below 300px
+ * (Brand Guide: smaller than that, switch to the icon), which filled most of a phone
+ * screen, so the bar shows the icon on its own. Never add typed "LYC" text next to it:
+ * that would recreate the logo.
  */
 export function StickyBar() {
   const [show, setShow] = useState(false);
@@ -26,9 +28,9 @@ export function StickyBar() {
       )}
       inert={!show}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-1.5 py-1 min-[400px]:px-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-3 py-1.5 min-[400px]:px-4">
         <Link href="/" aria-label="Lighthouse Youth Camp: home" className="shrink-0 rounded-xl">
-          <Logo variant="horizontal-full" width={300} alt="" />
+          <Logo variant="icon-full" width={44} alt="" />
         </Link>
         <div className="flex shrink-0 items-center gap-1">
           {/* Phones only have room for the logo and the menu; Register is inside the menu. */}
