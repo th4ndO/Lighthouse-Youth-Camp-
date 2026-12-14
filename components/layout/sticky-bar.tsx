@@ -7,7 +7,8 @@ import { SiteMenu } from "./site-menu";
 
 /**
  * Compact bar that slides down once the big header has scrolled away, so the menu
- * and Register are always one tap away. Uses the icon logo (fine at 40px).
+ * and Register are always one tap away. Shows the real horizontal logo at its 300px
+ * brand minimum (never a typed "LYC" next to the icon, which would recreate the logo).
  */
 export function StickyBar() {
   const [show, setShow] = useState(false);
@@ -25,16 +26,16 @@ export function StickyBar() {
       )}
       inert={!show}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href="/" aria-label="Lighthouse Youth Camp: home" className="flex items-center gap-2.5 rounded-full">
-          <Logo variant="icon-full" width={40} alt="" />
-          <span className="font-heading text-2xl uppercase tracking-wider text-teal">LYC</span>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-1.5 py-1 min-[400px]:px-4">
+        <Link href="/" aria-label="Lighthouse Youth Camp: home" className="shrink-0 rounded-xl">
+          <Logo variant="horizontal-full" width={300} alt="" />
         </Link>
-        <div className="flex items-center gap-1">
-          <Link href="/events" className="rounded-full bg-coral-deep px-4 py-2 text-lg font-bold text-white transition-transform hover:-translate-y-0.5 active:scale-[0.97]">
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Phones only have room for the logo and the menu; Register is inside the menu. */}
+          <Link href="/events" className="hidden rounded-full min-[560px]:inline-block bg-coral-deep px-4 py-2 text-lg font-bold text-white transition-transform hover:-translate-y-0.5 active:scale-[0.97]">
             Register
           </Link>
-          <SiteMenu />
+          <SiteMenu className="px-2 [&>span]:sr-only min-[440px]:[&>span]:not-sr-only" />
         </div>
       </div>
     </div>
