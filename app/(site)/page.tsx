@@ -49,17 +49,17 @@ export default async function HomePage() {
         </section>
       )}
       <section className="relative overflow-hidden border-b border-teal/10">
-        <div className="hero-in mx-auto grid max-w-6xl items-center gap-6 px-6 pb-14 pt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
-          {/* Text: left on computers, first on phones. */}
-          <div className="flex flex-col items-start text-left">
+        <div className="hero-in mx-auto grid max-w-6xl items-center gap-2 px-6 pb-14 pt-6 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
+          {/* Text: left on computers; centred under the logo on phones. */}
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             {next ? (
               <>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                <p className="hidden text-sm font-semibold uppercase tracking-[0.2em] lg:block">
                   {site.church} · {site.city}
                 </p>
-                <HeroTitle className="mt-4 text-5xl text-coral-deep sm:text-7xl">{next.name}</HeroTitle>
+                <HeroTitle className="mt-6 lg:mt-4 text-5xl text-coral-deep sm:text-7xl">{next.name}</HeroTitle>
                 {next.theme && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">{next.theme}</p>}
-                <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-lg">
+                <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-lg lg:justify-start">
                   <li className="flex items-center gap-2">
                     <CalendarDays aria-hidden className="size-5" /> {formatDateRange(next.starts_at, next.ends_at)}
                   </li>
@@ -73,7 +73,7 @@ export default async function HomePage() {
 
                 {state !== "live" && <Countdown to={next.starts_at} className="mt-7" />}
 
-                <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row">
+                <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:justify-start">
                   <RegisterCta event={next} />
                   <Button asChild size="lg" variant="outline">
                     <Link href={`/events/${next.slug}`}>Event details</Link>
@@ -85,10 +85,10 @@ export default async function HomePage() {
               </>
             ) : (
               <>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+                <p className="hidden text-sm font-semibold uppercase tracking-[0.2em] lg:block">
                   {site.church} · {site.city}
                 </p>
-                <h1 className="mt-4 text-5xl text-coral-deep sm:text-7xl">Faith. Fun. Fellowship.</h1>
+                <h1 className="mt-6 lg:mt-4 text-5xl text-coral-deep sm:text-7xl">Faith. Fun. Fellowship.</h1>
                 <p className="mt-4 max-w-md text-lg">
                   Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
                 </p>
@@ -99,8 +99,8 @@ export default async function HomePage() {
             )}
           </div>
 
-          {/* Emblem with the light beam behind it: right on computers, below the text on phones. */}
-          <div className="flex flex-col items-center">
+          {/* Emblem with the light beam behind it: at the top on phones, on the right on computers. */}
+          <div className="order-first flex flex-col items-center lg:order-last">
             <div className="relative p-[34px]" /* clear space for the emblem */>
               <span aria-hidden className="beam" />
               <span aria-hidden className="halo" />
