@@ -9,11 +9,13 @@ export function SiteHeader() {
   return (
     <>
       <header className="border-b border-teal/10 bg-cream lg:border-b-0">
-        {/* Phones: horizontal lockup top-left at its 300px brand minimum, and the menu.
-            Narrow phones get slimmer side padding so both fit (the SVG has its own margin). */}
-        <div className="flex items-center justify-between gap-1 px-1.5 py-3 min-[400px]:px-4 lg:hidden">
-          <Link href="/" aria-label="Lighthouse Youth Camp: home" className="shrink-0 rounded-xl">
-            <Logo variant="horizontal-full" width={300} priority />
+        {/* Phones: the 300px horizontal lockup filled most of the screen, so the icon plus
+            the name as plain text. Body font, one line, so it reads as the site name and
+            doesn't imitate the logo's lettering (Brand Guide p.05: never rebuild the logo). */}
+        <div className="flex items-center justify-between gap-2 px-3 py-2.5 min-[400px]:px-4 lg:hidden">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-xl">
+            <Logo variant="icon-full" width={48} alt="" priority className="shrink-0" />
+            <span className="truncate font-sans text-lg font-bold text-teal">Lighthouse Youth Camp</span>
           </Link>
           <SiteMenu className="shrink-0 px-2 [&>span]:sr-only min-[440px]:[&>span]:not-sr-only" />
         </div>
