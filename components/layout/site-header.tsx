@@ -5,13 +5,14 @@ import { NAV_LINKS } from "./nav";
 export function SiteHeader() {
   return (
     <header className="border-b border-teal/10 bg-cream lg:border-b-0">
-      {/* Mobile: icon + LYC (icon min 32px) */}
-      <div className="flex h-16 items-center justify-between px-4 lg:hidden">
-        <Link href="/" className="flex items-center gap-2.5 rounded-full focus-visible:ring-4 focus-visible:ring-mustard" aria-label="Lighthouse Youth Camp: home">
-          <Logo variant="icon-full" width={40} priority alt="" />
-          <span className="font-heading text-2xl uppercase tracking-wider text-teal">LYC</span>
+      {/* Mobile: horizontal lockup top-left at its 300px brand minimum (115px tall).
+          Logo + Register only fit side by side from ~480px wide; narrower phones register
+          from the home page button or the Events tab. */}
+      <div className="flex items-center justify-between gap-3 px-4 py-3 lg:hidden">
+        <Link href="/" aria-label="Lighthouse Youth Camp: home" className="shrink-0 rounded-xl focus-visible:ring-4 focus-visible:ring-mustard">
+          <Logo variant="horizontal-full" width={300} priority />
         </Link>
-        <Link href="/events" className="rounded-full bg-coral-deep px-4 py-2.5 text-lg font-bold text-white">
+        <Link href="/events" className="hidden shrink-0 rounded-full bg-coral-deep px-4 py-2.5 text-lg font-bold text-white min-[480px]:inline-flex">
           Register
         </Link>
       </div>
