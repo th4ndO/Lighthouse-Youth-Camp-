@@ -66,6 +66,13 @@ export const getSessionsForEvent = cache(async (eventId: string): Promise<CampSe
   return (data ?? []) as CampSession[];
 });
 
+/** Sermon notes and recording link (only loaded on the session page). */
+export const getSessionNotes = cache(async (sessionId: string): Promise<{ notes_md: string | null; media_url: string | null } | null> => {
+  if (usingSampleData) return null;
+  const { data } = await db().from("sessions").select("notes_md, media_url").eq("id", sessionId).maybeSingle();
+  return data;
+});
+
 export const getSpeakers = cache(async (): Promise<Speaker[]> => {
   if (usingSampleData) return sampleSpeakers;
   const { data, error } = await db().from("speakers").select("id, slug, name, title, church, bio, photo").order("name");

@@ -1,32 +1,12 @@
-import Link from "next/link";
-import { Megaphone } from "lucide-react";
-import { getActiveAnnouncement } from "@/lib/data/public";
-import { cn } from "@/lib/utils";
+import { getActiveAnnouncement, usingSampleData } from "@/lib/data/public";
+import { LiveAnnouncementBar } from "./live-announcement-bar";
 
-/** Site-wide notice. Urgent = mustard with teal text (6:1), info = teal with cream (8.9:1). */
+/**
+ * Site-wide notice. Rendered on the server (so it's there without JavaScript and
+ * offline), then re-checked in the browser so an urgent notice shows straight
+ * away rather than when the cached page next refreshes.
+ */
 export async function AnnouncementBar() {
   const a = await getActiveAnnouncement();
-  if (!a) return null;
-  const body = (
-    <>
-      <Megaphone aria-hidden className="size-4 shrink-0" />
-      <span>{a.message}</span>
-    </>
-  );
-  return (
-    <div
-      role={a.level === "urgent" ? "alert" : "status"}
-      className={cn("text-sm font-semibold", a.level === "urgent" ? "bg-mustard text-teal" : "bg-teal text-cream")}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-2.5 text-center">
-        {a.link ? (
-          <Link href={a.link} className="flex items-center gap-2 underline">
-            {body}
-          </Link>
-        ) : (
-          body
-        )}
-      </div>
-    </div>
-  );
+  return <LiveAnnouncementBar initial={a} live={!usingSampleData} />;
 }

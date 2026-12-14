@@ -225,3 +225,33 @@ export function slugify(s: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 }
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time");
+
+export const sessionSchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day"),
+    start: hhmm,
+    end: hhmm,
+    title: req(120),
+    type: z.enum(["worship", "word", "workshop", "games", "meal", "free_time", "prayer", "other"], { message: "Choose a type" }),
+    speaker_id: z
+      .string()
+      .optional()
+      .transform((v) => v || null)
+      .refine((v) => v === null || /^[0-9a-f-]{36}$/.test(v), "Choose a speaker"),
+    venue: opt(80),
+    description: opt(500),
+    scripture: opt(120),
+    notes_md: opt(10000),
+    media_url: url,
+    is_updated: checkbox,
+  })
+  .superRefine((s, ctx) => {
+    if (s.end <= s.start) ctx.addIssue({ code: "custom", path: ["end"], message: "Ends before it starts (sessions can't run past midnight)" });
+  })
+  .transform(({ date, start, end, ...rest }) => ({
+    ...rest,
+    starts_at: new Date(`${date}T${start}:00+02:00`).toISOString(),
+    ends_at: new Date(`${date}T${end}:00+02:00`).toISOString(),
+  }));

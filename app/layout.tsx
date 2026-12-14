@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Archivo } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <Analytics />
+        <RegisterServiceWorker />
       </body>
     </html>
   );

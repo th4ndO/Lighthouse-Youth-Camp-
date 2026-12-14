@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The service worker must always be re-checked, or fixes never reach phones.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }],
+      },
+      {
         // Magic-link pages: never leak the token in the Referer header.
         // Listed last so it overrides the general Referrer-Policy above.
         source: "/(booking|consent)/:path*",

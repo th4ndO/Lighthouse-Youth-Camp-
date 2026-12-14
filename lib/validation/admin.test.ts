@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventSchema, faqsToText, parseFaqs, postSchema, slugify } from "./admin";
+import { eventSchema, faqsToText, parseFaqs, postSchema, sessionSchema, slugify } from "./admin";
 
 const base = {
   name: "Summer Camp",
@@ -58,5 +58,18 @@ describe("helpers", () => {
   it("post drafts have null published_at", () => {
     const r = postSchema.safeParse({ title: "Hi", slug: "hi", category: "recap", body_md: "Hello" });
     expect(r.success && r.data.published_at).toBeNull();
+  });
+});
+
+describe("sessionSchema", () => {
+  const ok = { date: "2027-01-23", start: "09:00", end: "10:30", title: "Morning", type: "word" };
+  it("builds SAST timestamps", () => {
+    const r = sessionSchema.safeParse(ok);
+    expect(r.success && r.data.starts_at).toBe("2027-01-23T07:00:00.000Z");
+    expect(r.success && r.data.speaker_id).toBeNull();
+  });
+  it("rejects an end before the start", () => {
+    const r = sessionSchema.safeParse({ ...ok, end: "08:00" });
+    expect(r.error?.issues[0].path).toEqual(["end"]);
   });
 });

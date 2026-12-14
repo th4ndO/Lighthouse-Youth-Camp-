@@ -8,23 +8,46 @@ import { EventCard } from "@/components/events/event-card";
 import { RegisterCta } from "@/components/events/register-cta";
 import { StatusBadge } from "@/components/events/status-badge";
 import { PostCard } from "@/components/news/post-card";
-import { getEventGroups, getPosts } from "@/lib/data/public";
+import { getEventGroups, getPosts, getSessionsForEvent, getSpeakers } from "@/lib/data/public";
+import { NowNext } from "@/components/programme/now-next";
 import { getRegState, spotsLeft } from "@/lib/events/status";
 import { formatDateRange, formatYear } from "@/lib/format";
 import { site } from "@/lib/site";
 
 /**
- * Home. Phase 4 adds the "Happening now" mode (Now / Next session) while an
- * event is live; until then a live event shows its programme button.
+ * Home. While an event is live it switches to "Happening now": the Now / Next
+ * session and a link to the full programme (brief §3.1).
  */
 export default async function HomePage() {
   const [{ upcoming, next }, posts] = await Promise.all([getEventGroups(), getPosts(3)]);
   const state = next ? getRegState(next, next.spotsTaken) : null;
+  const [liveSessions, speakers] = state === "live" && next ? await Promise.all([getSessionsForEvent(next.id), getSpeakers()]) : [[], []];
   const left = next ? spotsLeft(next.capacity, next.spotsTaken) : null;
   const others = upcoming.filter((e) => e.id !== next?.id).slice(0, 3);
 
+  // One h1 per page: when "Happening now" is shown, it has the h1.
+  const HeroTitle = state === "live" ? "h2" : "h1";
+
   return (
     <>
+      {state === "live" && next && (
+        <section className="bg-teal text-cream">
+          <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-10 text-center">
+            <p className="font-semibold uppercase tracking-[0.2em] text-mustard">Happening now</p>
+            <h1 className="mt-2 max-w-2xl text-5xl text-cream sm:text-6xl">{next.name}</h1>
+            <div className="mt-6 flex w-full justify-center">
+              {liveSessions.length ? (
+                <NowNext sessions={liveSessions} speakers={Object.fromEntries(speakers.map((sp) => [sp.id, sp.name]))} renderedAt={Date.now()} />
+              ) : (
+                <p className="text-lg">The programme will appear here.</p>
+              )}
+            </div>
+            <Button asChild size="lg" variant="onDark" className="mt-8">
+              <Link href={`/events/${next.slug}/programme`}>Today&apos;s full programme</Link>
+            </Button>
+          </div>
+        </section>
+      )}
       <section className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-14 pt-8 text-center lg:pt-2">
         <div className="p-[34px]" /* clear space for a 200px emblem */>
           <Logo variant="emblem-full" width={200} priority />
@@ -36,7 +59,7 @@ export default async function HomePage() {
             <YearTag year={formatYear(next.starts_at)} prefix={next.year_tag?.split(" ")[0] ?? "Camp"} className="mt-1" />
             {next.theme && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">{next.theme}</p>}
 
-            <h1 className="mt-8 max-w-2xl text-5xl text-coral-deep sm:text-6xl">{next.name}</h1>
+            <HeroTitle className="mt-8 max-w-2xl text-5xl text-coral-deep sm:text-6xl">{next.name}</HeroTitle>
             <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-lg">
               <li className="flex items-center gap-2">
                 <CalendarDays aria-hidden className="size-5" /> {formatDateRange(next.starts_at, next.ends_at)}

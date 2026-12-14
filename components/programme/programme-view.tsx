@@ -1,0 +1,244 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { WifiOff } from "lucide-react";
+import type { CampSession } from "@/lib/data/types";
+import { nowAndNext, sastDayKey, SESSION_TYPE_LABEL } from "@/lib/programme";
+import { formatTime } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+export type SpeakerRef = { id: string; name: string; slug: string };
+export type DayTab = { key: string; label: string; short: string };
+
+type Props = {
+  eventId: string;
+  eventSlug: string;
+  initial: CampSession[];
+  speakers: SpeakerRef[];
+  days: DayTab[];
+  renderedAt: number;
+  live: boolean; // Supabase configured: subscribe to changes
+};
+
+// Timeline dot per session type (brief §6). Meal/free time: cream with an outline.
+const DOT: Record<string, string> = {
+  worship: "bg-mustard",
+  word: "bg-coral",
+  workshop: "bg-sage",
+  games: "bg-teal",
+  meal: "bg-cream border-2 border-teal",
+  free_time: "bg-cream border-2 border-teal",
+  prayer: "bg-sage border-2 border-teal",
+  other: "bg-teal/40",
+};
+
+const SELECT = "id, event_id, day_id, starts_at, ends_at, title, type, speaker_id, venue, description, scripture, is_updated";
+const storeKey = (id: string) => `lyc:programme:${id}`;
+
+export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, renderedAt, live }: Props) {
+  const [sessions, setSessions] = useState(initial);
+  const [asOf, setAsOf] = useState(renderedAt);
+  const [now, setNow] = useState(renderedAt);
+  const [online, setOnline] = useState(true);
+  const [picked, setPicked] = useState<string | null>(null);
+  const nowRef = useRef<HTMLLIElement>(null);
+  const scrolled = useRef(false);
+  const speakerById = useMemo(() => new Map(speakers.map((s) => [s.id, s])), [speakers]);
+
+  // Clock: tick every 30 s. With sample data only, ?at=2027-01-23T10:00 (SAST)
+  // freezes the clock so the Now/Next view can be previewed before a real camp.
+  useEffect(() => {
+    const demo = live ? null : new URLSearchParams(location.search).get("at");
+    const demoAt = demo && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(demo) ? Date.parse(`${demo}:00+02:00`) : NaN;
+    if (!Number.isNaN(demoAt)) return setNow(demoAt);
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [live]);
+
+  // A newer copy saved on this phone (e.g. a live update received before going offline) wins.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storeKey(eventId)) ?? "null") as { at: number; sessions: CampSession[] } | null;
+      if (saved && saved.at > renderedAt) {
+        setSessions(saved.sessions);
+        setAsOf(saved.at);
+      }
+    } catch {}
+  }, [eventId, renderedAt]);
+
+  const refetch = useCallback(async () => {
+    if (!live) return;
+    const { createClient } = await import("@/lib/supabase/client");
+    const { data, error } = await createClient().from("sessions").select(SELECT).eq("event_id", eventId).order("starts_at");
+    if (error || !data) return;
+    const at = Date.now();
+    setSessions(data as CampSession[]);
+    setAsOf(at);
+    try {
+      localStorage.setItem(storeKey(eventId), JSON.stringify({ at, sessions: data }));
+    } catch {}
+  }, [eventId, live]);
+
+  // Live updates: Supabase Realtime, plus a refresh when the phone comes back online
+  // or the tab is reopened, and a slow poll in case the realtime socket drops.
+  useEffect(() => {
+    const onOnline = () => {
+      setOnline(true);
+      refetch();
+    };
+    const onOffline = () => setOnline(false);
+    const onVisible = () => document.visibilityState === "visible" && refetch();
+    setOnline(navigator.onLine);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    document.addEventListener("visibilitychange", onVisible);
+    const poll = live ? setInterval(refetch, 120_000) : undefined;
+
+    let cleanup: (() => void) | undefined;
+    if (live) {
+      import("@/lib/supabase/client").then(({ createClient }) => {
+        const sb = createClient();
+        const channel = sb
+          .channel(`programme:${eventId}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "sessions", filter: `event_id=eq.${eventId}` }, () => refetch())
+          .subscribe();
+        cleanup = () => {
+          sb.removeChannel(channel);
+        };
+      });
+    }
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      document.removeEventListener("visibilitychange", onVisible);
+      if (poll) clearInterval(poll);
+      cleanup?.();
+    };
+  }, [eventId, live, refetch]);
+
+  const { current, next } = nowAndNext(sessions, now);
+  const today = sastDayKey(new Date(now));
+  const dayKeys = days.map((d) => d.key);
+  const active = picked ?? (dayKeys.includes(today) ? today : dayKeys[0]);
+  const daySessions = sessions.filter((s) => sastDayKey(s.starts_at) === active).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const currentIds = new Set(current.map((s) => s.id));
+  const firstNowId = daySessions.find((s) => currentIds.has(s.id))?.id;
+
+  // Jump to what's on now, once.
+  useEffect(() => {
+    if (scrolled.current || !nowRef.current) return;
+    scrolled.current = true;
+    nowRef.current.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [active, current.length]);
+
+  // Keep the selected day's tab in view (long events have more tabs than fit).
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    tabs.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [active]);
+
+  const eventOver = sessions.length > 0 && sessions.every((s) => Date.parse(s.ends_at) <= now);
+
+  return (
+    <div>
+      {!online && (
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-mustard px-4 py-3 font-semibold">
+          <WifiOff aria-hidden className="size-5" /> You&apos;re offline. This is the programme as of {formatTime(new Date(asOf))}.
+        </p>
+      )}
+
+      {(current.length > 0 || next.length > 0) && !eventOver && (
+        <div className="sticky top-2 z-10 mb-5 rounded-2xl bg-teal p-4 text-cream shadow-lg" aria-live="polite">
+          {current.length > 0 && (
+            <p>
+              <span className="mr-2 rounded-full bg-mustard px-2 py-0.5 text-sm font-bold text-teal">NOW</span>
+              <strong>{current.map((s) => s.title).join(" · ")}</strong>
+              {current[0].venue && <span> · {current[0].venue}</span>}
+            </p>
+          )}
+          {next.length > 0 && (
+            <p className={cn(current.length > 0 && "mt-1")}>
+              <span className="font-semibold text-mustard">Next up {formatTime(next[0].starts_at)}:</span> {next.map((s) => s.title).join(" · ")}
+              {next[0].venue && <span> · {next[0].venue}</span>}
+            </p>
+          )}
+        </div>
+      )}
+
+      {days.length > 1 && (
+        <div ref={tabs} role="tablist" aria-label="Days" className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
+          {days.map((d) => (
+            <button
+              key={d.key}
+              role="tab"
+              aria-selected={d.key === active}
+              onClick={() => setPicked(d.key)}
+              className={cn(
+                "min-h-11 shrink-0 rounded-full border-2 px-4 font-semibold",
+                d.key === active ? "border-teal bg-teal text-cream" : "border-teal/25 bg-white",
+              )}
+            >
+              {d.short}
+              {d.key === today && <span className="sr-only"> (today)</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <h2 className="sr-only">{days.find((d) => d.key === active)?.label}</h2>
+      {daySessions.length === 0 ? (
+        <p className="card">Nothing on the programme for this day yet.</p>
+      ) : (
+        <ol className="relative ml-2 border-l-2 border-teal pl-6">
+          {daySessions.map((s) => {
+            const isNow = currentIds.has(s.id);
+            const past = Date.parse(s.ends_at) <= now;
+            const speaker = s.speaker_id ? speakerById.get(s.speaker_id) : null;
+            return (
+              <li key={s.id} ref={s.id === firstNowId ? nowRef : undefined} className="relative mb-4 scroll-mt-40">
+                <span aria-hidden className={cn("absolute -left-[33px] top-5 size-4 rounded-full", DOT[s.type] ?? DOT.other)} />
+                <article
+                  className={cn(
+                    "card transition-shadow",
+                    isNow && "shadow-[0_0_0_4px_rgba(233,196,106,0.9),0_8px_30px_rgba(233,196,106,0.45)]",
+                    past && !isNow && "opacity-70",
+                  )}
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <span className="text-base">
+                      <time dateTime={s.starts_at}>{formatTime(s.starts_at)}</time>–<time dateTime={s.ends_at}>{formatTime(s.ends_at)}</time>
+                    </span>
+                    <span className="rounded-full bg-cream-dark px-2 py-0.5">{SESSION_TYPE_LABEL[s.type] ?? s.type}</span>
+                    {isNow && <span className="rounded-full bg-mustard px-2 py-0.5 font-bold">NOW</span>}
+                    {s.is_updated && <span className="rounded-full bg-coral-deep px-2 py-0.5 text-white">Updated</span>}
+                  </div>
+                  <h3 className="mt-1 font-sans text-xl font-bold normal-case tracking-normal">{s.title}</h3>
+                  {(speaker || s.venue) && (
+                    <p className="mt-1">
+                      {speaker && (
+                        <Link href={`/speakers/${speaker.slug}`} className="font-semibold underline">{speaker.name}</Link>
+                      )}
+                      {speaker && s.venue && " · "}
+                      {s.venue}
+                    </p>
+                  )}
+                  {s.scripture && <p className="mt-1 text-sm font-semibold">{s.scripture}</p>}
+                  {s.description && <p className="mt-2">{s.description}</p>}
+                  {(s.type === "word" || s.type === "worship") && (
+                    <Link href={`/events/${eventSlug}/sessions/${s.id}`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline">
+                      Session page
+                    </Link>
+                  )}
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <p className="mt-6 text-sm">
+        Times are South African time. {live ? "Changes show up here automatically." : ""} Last updated {formatTime(new Date(asOf))}.
+      </p>
+    </div>
+  );
+}

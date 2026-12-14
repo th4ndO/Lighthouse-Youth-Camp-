@@ -15,9 +15,10 @@ export const metadata = { title: "Registration" };
 
 const when = (d: string) => `${formatShortDate(d)} ${d.slice(0, 4)}, ${formatTime(d)}`;
 
-export default async function RegistrationDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function RegistrationDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cancelled?: string }> }) {
   await requireRole(["admin"]);
   const { id } = await params;
+  const { cancelled } = await searchParams;
   const sb = await createClient();
   const { data: r } = await sb
     .from("registrations")
@@ -44,6 +45,11 @@ export default async function RegistrationDetail({ params }: { params: Promise<{
   return (
     <div className="max-w-3xl space-y-5">
       <Link href={`/admin/registrations?event=${ev.id}`} className="font-semibold underline">← {ev.name}</Link>
+      {cancelled !== undefined && (
+        <p role="status" className="rounded-xl bg-sage px-4 py-3 font-semibold">
+          ✓ Cancelled.{Number(cancelled) > 0 ? ` Offered the spot to ${cancelled} person(s) on the waitlist.` : ""}
+        </p>
+      )}
       <div>
         <h1 className="text-5xl">{r.first_name} {r.last_name}</h1>
         <p className="mt-1 text-lg">

@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -113,7 +114,8 @@ export async function cancelRegistration(id: string): Promise<AdminState> {
   if (!r) return { error: "Already cancelled." };
   const offered = await offerFreedSpots(r.event_id);
   refresh(id);
-  return { ok: `Cancelled.${offered ? ` Offered the spot to ${offered} person(s) on the waitlist.` : ""}` };
+  // The cancel section disappears once cancelled, so report on the page itself.
+  redirect(`/admin/registrations/${id}?cancelled=${offered}`);
 }
 
 export async function saveNotes(id: string, _: AdminState, fd: FormData): Promise<AdminState> {

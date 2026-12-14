@@ -28,7 +28,7 @@ export default async function Announcements() {
       <AdminForm action={saveAnnouncement} submitLabel="Add announcement" className="card mt-3">
         <Input name="message" label="Message" required maxLength={200} hint="Up to 200 characters" />
         <Input name="link" label="Link" optional hint="e.g. /news/bus-times or a full https:// link" />
-        <Select name="level" label="Type" defaultValue="info" options={[{ value: "info", label: "Info (teal)" }, { value: "urgent", label: "Urgent (coral)" }]} />
+        <Select name="level" label="Type" defaultValue="info" options={[{ value: "info", label: "Info (teal)" }, { value: "urgent", label: "Urgent (mustard, stands out more)" }]} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input name="active_from" type="datetime-local" label="Show from (SAST)" optional hint="Blank = now" />
           <Input name="active_to" type="datetime-local" label="Show until (SAST)" optional hint="Blank = until you end it" />

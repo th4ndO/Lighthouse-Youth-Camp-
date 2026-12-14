@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>No signal · Lighthouse Youth Camp</title>
+<style>
+  /* Static on purpose: it must work with no app code downloaded. Brand colours from tailwind.config.ts. */
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #F6F1E7; color: #264653; }
+  main { max-width: 28rem; margin: 0 auto; padding: 3rem 1.5rem; }
+  h1 { font-size: 2.5rem; line-height: 1.1; text-transform: uppercase; margin: 2rem 0 0.75rem; letter-spacing: 0.02em; }
+  p { font-size: 1.125rem; line-height: 1.5; }
+  ul { list-style: none; padding: 0; }
+  li a { display: block; margin: 0.5rem 0; padding: 0.9rem 1.25rem; border-radius: 1.25rem; background: #FFFFFF; color: #264653; font-weight: 600; text-decoration: underline; text-transform: capitalize; }
+  .small { font-size: 0.9rem; }
+  button { min-height: 48px; padding: 0 1.5rem; border: 0; border-radius: 999px; background: #C65A41; color: #fff; font-size: 1.125rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/brand/horizontal-full-colour.svg" alt="Lighthouse Youth Camp" width="300" height="115">
+  <h1>No signal</h1>
+  <p>This page isn't saved on your phone. These ones are:</p>
+  <ul id="saved"><li class="small">Looking…</li></ul>
+  <p><button onclick="location.reload()">Try again</button></p>
+  <p class="small">Pages update again as soon as you're back online.</p>
+</main>
+<script>
+  (async () => {
+    const names = { "/": "Home", "/events": "Events", "/what-to-bring": "What to bring", "/faq": "FAQs", "/code-of-conduct": "Code of conduct", "/contact": "Contact" };
+    const label = (p) => names[p] || p.replace(/^\/(events|news|speakers)\//, "").replace(/\/programme$/, ": programme").replace(/-/g, " ");
+    const ul = document.getElementById("saved");
+    const paths = new Set();
+    try {
+      for (const k of await caches.keys()) if (k.startsWith("lyc-pages-")) for (const r of await (await caches.open(k)).keys()) paths.add(new URL(r.url).pathname);
+    } catch (e) {}
+    const list = [...paths].sort((a, b) => (/\/programme$/.test(b) ? 1 : 0) - (/\/programme$/.test(a) ? 1 : 0) || a.localeCompare(b));
+    ul.innerHTML = "";
+    if (!list.length) ul.innerHTML = "<li class='small'>Nothing saved yet. Open the programme once when you have signal.</li>";
+    for (const p of list) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = p;
+      a.textContent = label(p);
+      li.appendChild(a);
+      ul.appendChild(li);
+    }
+  })();
+</script>
+</body>
+</html>
