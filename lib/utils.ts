@@ -7,16 +7,19 @@ export function cn(...inputs: ClassValue[]) {
 
 export const TIMEZONE = "Africa/Johannesburg";
 
-/** "Fri 10 Jan" in SAST, per the brief's date format. */
+/** "Fri 10 Jan" in SAST, per the brief's date format (built from parts: en-ZA pads days as "02"). */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export function formatShortDate(d: Date | string) {
-  return new Intl.DateTimeFormat("en-ZA", {
+  // en-ZA pads days ("02") and writes "Sept", so build it from numeric parts.
+  const parts = new Intl.DateTimeFormat("en-ZA", {
     timeZone: TIMEZONE,
     weekday: "short",
     day: "numeric",
-    month: "short",
-  })
-    .format(new Date(d))
-    .replace(",", "");
+    month: "numeric",
+  }).formatToParts(new Date(d));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("weekday")} ${Number(get("day"))} ${MONTHS[Number(get("month")) - 1]}`;
 }
 
 /** "15:00" in SAST. */

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "icons": "python3 scripts/make-app-icons.py"
+    "icons": "python3 scripts/make-app-icons.py",
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
@@ -20,6 +21,7 @@
     "next": "^15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-markdown": "^9.1.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
@@ -34,6 +36,7 @@
     "eslint-config-next": "^15.5.29",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -9,6 +9,7 @@ export const NAV_LINKS = [
 
 export const MORE_LINKS = [
   { href: "/about", label: "About us" },
+  { href: "/what-to-expect", label: "What to expect" },
   { href: "/speakers", label: "Speakers" },
   { href: "/podcast", label: "Podcast" },
   { href: "/parents", label: "For parents" },

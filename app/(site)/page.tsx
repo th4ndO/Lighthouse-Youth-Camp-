@@ -1,45 +1,112 @@
 import Link from "next/link";
-import { ArrowRight, Backpack, HelpCircle, Phone } from "lucide-react";
+import { ArrowRight, Backpack, CalendarDays, HelpCircle, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { YearTag } from "@/components/year-tag";
 import { Button } from "@/components/ui/button";
+import { Countdown } from "@/components/events/countdown";
+import { EventCard } from "@/components/events/event-card";
+import { RegisterCta } from "@/components/events/register-cta";
+import { StatusBadge } from "@/components/events/status-badge";
+import { PostCard } from "@/components/news/post-card";
+import { getEventGroups, getPosts } from "@/lib/data/public";
+import { getRegState, spotsLeft } from "@/lib/events/status";
+import { formatDateRange, formatYear } from "@/lib/format";
 import { site } from "@/lib/site";
 
 /**
- * Phase 1 home: brand hero and quick links. Phase 2 adds the countdown,
- * next-event card, news and upcoming events from Supabase; Phase 4 adds
- * the "Happening now" mode.
+ * Home. Phase 4 adds the "Happening now" mode (Now / Next session) while an
+ * event is live; until then a live event shows its programme button.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const [{ upcoming, next }, posts] = await Promise.all([getEventGroups(), getPosts(3)]);
+  const state = next ? getRegState(next, next.spotsTaken) : null;
+  const left = next ? spotsLeft(next.capacity, next.spotsTaken) : null;
+  const others = upcoming.filter((e) => e.id !== next?.id).slice(0, 3);
+
   return (
     <>
-      <section className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-14 pt-10 text-center lg:pt-4">
+      <section className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-14 pt-8 text-center lg:pt-2">
         <div className="p-[34px]" /* clear space for a 200px emblem */>
           <Logo variant="emblem-full" width={200} priority />
         </div>
-        {/* Year tag sits under the logo, ~1/5 of the logo width away (Brand Guide p.08) */}
-        <YearTag year="[YEAR]" className="mt-1" />
-        <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">[CAMP THEME]</p>
 
-        <h1 className="mt-8 max-w-2xl text-5xl text-coral-deep sm:text-6xl">
-          Faith. Fun. Fellowship.
-        </h1>
-        <p className="mt-4 max-w-md text-lg">
-          The youth camp of {site.church}, {site.city}. Come as you are, and bring a friend.
-        </p>
-        <span className="mustard-rule mt-6" aria-hidden />
+        {next ? (
+          <>
+            {/* Year tag under the logo, about 1/5 of its width away (Brand Guide p.08) */}
+            <YearTag year={formatYear(next.starts_at)} prefix={next.year_tag?.split(" ")[0] ?? "Camp"} className="mt-1" />
+            {next.theme && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">{next.theme}</p>}
 
-        <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-          <Button asChild size="lg">
-            <Link href="/events">
-              See upcoming events <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/about">What is camp?</Link>
-          </Button>
-        </div>
+            <h1 className="mt-8 max-w-2xl text-5xl text-coral-deep sm:text-6xl">{next.name}</h1>
+            <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-lg">
+              <li className="flex items-center gap-2">
+                <CalendarDays aria-hidden className="size-5" /> {formatDateRange(next.starts_at, next.ends_at)}
+              </li>
+              {next.venue_name && (
+                <li className="flex items-center gap-2">
+                  <MapPin aria-hidden className="size-5" /> {next.venue_name}
+                </li>
+              )}
+            </ul>
+            {state && <StatusBadge state={state} className="mt-4" />}
+
+            {state !== "live" && <Countdown to={next.starts_at} className="mt-8" />}
+
+            <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+              <RegisterCta event={next} />
+              <Button asChild size="lg" variant="outline">
+                <Link href={`/events/${next.slug}`}>Event details</Link>
+              </Button>
+            </div>
+            {left !== null && (state === "open" || state === "closing_soon") && (
+              <p className="mt-3 font-semibold">{left} spots left</p>
+            )}
+          </>
+        ) : (
+          <>
+            <h1 className="mt-6 max-w-2xl text-5xl text-coral-deep sm:text-6xl">Faith. Fun. Fellowship.</h1>
+            <p className="mt-4 max-w-md text-lg">
+              Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
+            </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/news">See the latest news</Link>
+            </Button>
+          </>
+        )}
       </section>
+
+      {posts.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 pb-14">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="text-4xl">Latest news</h2>
+            <Link href="/news" className="flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap font-semibold underline">
+              All news <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {posts.map((p) => (
+              <PostCard key={p.id} post={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section className="bg-sage-light/60">
+          <div className="mx-auto max-w-6xl px-6 py-14">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-4xl">Also coming up</h2>
+              <Link href="/events" className="flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap font-semibold underline">
+                All events <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {others.map((e) => (
+                <EventCard key={e.id} event={e} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="bg-teal text-cream">
         <div className="mx-auto max-w-6xl px-6 py-12">
@@ -51,10 +118,7 @@ export default function HomePage() {
               { href: "/contact", label: "Contact us", Icon: Phone },
             ].map(({ href, label, Icon }) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  className="flex min-h-16 items-center gap-3 rounded-card bg-cream/10 px-5 text-lg font-semibold hover:bg-cream/15"
-                >
+                <Link href={href} className="flex min-h-16 items-center gap-3 rounded-card bg-cream/10 px-5 text-lg font-semibold hover:bg-cream/15">
                   <Icon aria-hidden className="size-6 text-mustard" />
                   {label}
                   <ArrowRight aria-hidden className="ml-auto size-5 text-cream/70" />
@@ -62,6 +126,12 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <p className="mt-8 max-w-lg text-cream/90">
+            {site.name} is the youth ministry of {site.church}, {site.city}.{" "}
+            <Link href="/about" className="font-semibold text-cream underline">
+              Find out more
+            </Link>
+          </p>
         </div>
       </section>
     </>

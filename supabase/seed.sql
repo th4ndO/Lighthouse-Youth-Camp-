@@ -1,5 +1,6 @@
 -- SAMPLE DATA ONLY. Everything here is clearly marked "SAMPLE" and must not be
 -- mistaken for real camp details. Run in a dev/preview project, not production.
+-- Without Supabase the site uses lib/data/sample.ts instead (same names, dates relative to today).
 
 insert into public.speakers (slug, name, title, church, bio) values
   ('sample-speaker-one', 'SAMPLE: Speaker One', '[TITLE]', '[CHURCH]', 'Sample bio. Replace with a real speaker.'),

@@ -29,3 +29,31 @@
     @apply rounded-card bg-white/70 p-5 shadow-card;
   }
 }
+
+@layer components {
+  /* Readable long-form text (news, info pages) */
+  .prose-lyc {
+    @apply max-w-prose text-lg leading-relaxed;
+  }
+  .prose-lyc > * + * {
+    @apply mt-4;
+  }
+  .prose-lyc h2 {
+    @apply mt-10 text-3xl;
+  }
+  .prose-lyc h3 {
+    @apply mt-8 text-2xl;
+  }
+  .prose-lyc ul {
+    @apply list-disc space-y-1 pl-6;
+  }
+  .prose-lyc ol {
+    @apply list-decimal space-y-1 pl-6;
+  }
+  .prose-lyc strong {
+    @apply font-bold;
+  }
+  .prose-lyc blockquote {
+    @apply border-l-2 border-mustard pl-4 italic;
+  }
+}
