@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SpeakerAvatar } from "@/components/speaker-avatar";
-import { getSpeaker, getSpeakers, getUpcomingSessionsForSpeaker } from "@/lib/data/public";
+import { getPastMessagesForSpeaker, getSpeaker, getSpeakers, getUpcomingSessionsForSpeaker } from "@/lib/data/public";
 import { SESSION_TYPE_LABELS } from "@/lib/data/types";
 import { formatShortDate, formatTime } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SpeakerPage({ params }: Props) {
   const speaker = await getSpeaker((await params).slug);
   if (!speaker) notFound();
-  const upcoming = await getUpcomingSessionsForSpeaker(speaker.id);
+  const [upcoming, past] = await Promise.all([getUpcomingSessionsForSpeaker(speaker.id), getPastMessagesForSpeaker(speaker.id)]);
   return (
     <article className="mx-auto max-w-3xl px-5 py-10">
       <header className="flex flex-col items-center text-center">
@@ -52,6 +52,26 @@ export default async function SpeakerPage({ params }: Props) {
               </div>
             ))}
           </div>
+        </section>
+      )}
+
+      {past.length > 0 && (
+        <section className="mt-12" aria-labelledby="past">
+          <h2 id="past" className="text-3xl">Past messages</h2>
+          <ul className="mt-4 space-y-3">
+            {past.map((m) => (
+              <li key={m.id}>
+                <Link href={`/events/${m.event.slug}/sessions/${m.id}`} className="card block hover:ring-4 hover:ring-mustard">
+                  <span className="block text-xl font-semibold">{m.title}</span>
+                  <span className="block text-sm">
+                    {m.event.name} · {formatShortDate(m.starts_at)} {m.starts_at.slice(0, 4)}
+                    {m.scripture ? ` · ${m.scripture}` : ""}
+                    {m.hasRecording ? " · Recording" : " · Notes"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </article>

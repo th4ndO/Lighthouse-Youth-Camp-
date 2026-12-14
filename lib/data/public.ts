@@ -91,6 +91,23 @@ export const getUpcomingSessionsForSpeaker = cache(async (speakerId: string) => 
     .filter((x) => x.sessions.length);
 });
 
+/** Messages a speaker gave at past events that have notes or a recording. */
+export const getPastMessagesForSpeaker = cache(async (speakerId: string) => {
+  if (usingSampleData) return [];
+  const { past } = await getEventGroups();
+  if (!past.length) return [];
+  const { data } = await db()
+    .from("sessions")
+    .select("id, event_id, starts_at, title, scripture, media_url, notes_md")
+    .eq("speaker_id", speakerId)
+    .in("event_id", past.map((e) => e.id))
+    .or("media_url.not.is.null,notes_md.not.is.null")
+    .order("starts_at", { ascending: false })
+    .limit(30);
+  const byId = new Map(past.map((e) => [e.id, e]));
+  return (data ?? []).map((s) => ({ id: s.id, starts_at: s.starts_at, title: s.title, scripture: s.scripture as string | null, hasRecording: Boolean(s.media_url), event: byId.get(s.event_id)! }));
+});
+
 export const getPosts = cache(async (limit?: number): Promise<Post[]> => {
   let posts: Post[];
   if (usingSampleData) {

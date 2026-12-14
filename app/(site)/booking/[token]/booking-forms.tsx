@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { MAX_UPLOAD_BYTES, shrinkImagesIn } from "@/lib/client/shrink-image";
 import { Check as CheckIcon, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { acceptOffer, cancelBooking, resendConsent, updateDetails, uploadPop, type ActionState } from "./actions";
@@ -12,14 +13,27 @@ function Msg({ s }: { s: ActionState }) {
 
 export function PopForm({ token, hasPop }: { token: string; hasPop: boolean }) {
   const [state, action, pending] = useActionState(uploadPop.bind(null, token), {});
+  const [, start] = useTransition();
+  const [tooBig, setTooBig] = useState(false);
   return (
-    <form action={action} className="mt-3">
+    <form
+      className="mt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        shrinkImagesIn(new FormData(e.currentTarget)).then((fd) => {
+          const f = fd.get("file");
+          const big = f instanceof File && f.size > MAX_UPLOAD_BYTES;
+          setTooBig(big);
+          if (!big) start(() => action(fd));
+        });
+      }}
+    >
       <label className="block font-semibold" htmlFor="pop">{hasPop ? "Upload a new proof of payment" : "Upload proof of payment"}</label>
-      <p className="text-sm">PDF, JPG or PNG, up to 5 MB. A screenshot from your banking app is fine.</p>
+      <p className="text-sm">PDF, JPG or PNG. A screenshot from your banking app is fine (PDFs up to 4 MB).</p>
       <input id="pop" name="file" type="file" accept="application/pdf,image/jpeg,image/png" required
         className="mt-2 block w-full rounded-xl border-2 border-teal/25 bg-white p-2 file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-teal file:px-4 file:font-semibold file:text-cream" />
       <Button type="submit" className="mt-3" disabled={pending}><Upload aria-hidden /> {pending ? "Uploading…" : "Upload"}</Button>
-      <Msg s={state} />
+      {tooBig ? <Msg s={{ error: "That file is over 4 MB. Try a screenshot or a smaller PDF." }} /> : <Msg s={state} />}
     </form>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { WifiOff } from "lucide-react";
+import { Star, WifiOff } from "lucide-react";
 import type { CampSession } from "@/lib/data/types";
 import { nowAndNext, sastDayKey, SESSION_TYPE_LABEL } from "@/lib/programme";
 import { formatTime } from "@/lib/utils";
@@ -34,6 +34,9 @@ const DOT: Record<string, string> = {
 
 const SELECT = "id, event_id, day_id, starts_at, ends_at, title, type, speaker_id, venue, description, scripture, is_updated";
 const storeKey = (id: string) => `lyc:programme:${id}`;
+const starKey = (id: string) => `lyc:stars:${id}`;
+const LIVE_TYPES = new Set(["word", "worship", "workshop"]);
+type Filter = "all" | "mine" | string;
 
 export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, renderedAt, live }: Props) {
   const [sessions, setSessions] = useState(initial);
@@ -41,6 +44,24 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
   const [now, setNow] = useState(renderedAt);
   const [online, setOnline] = useState(true);
   const [picked, setPicked] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  // "My schedule": starred sessions, kept on this phone only.
+  const [stars, setStars] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try {
+      setStars(new Set(JSON.parse(localStorage.getItem(starKey(eventId)) ?? "[]") as string[]));
+    } catch {}
+  }, [eventId]);
+  const toggleStar = (id: string) =>
+    setStars((prev) => {
+      const nextSet = new Set(prev);
+      if (nextSet.has(id)) nextSet.delete(id);
+      else nextSet.add(id);
+      try {
+        localStorage.setItem(starKey(eventId), JSON.stringify([...nextSet]));
+      } catch {}
+      return nextSet;
+    });
   const nowRef = useRef<HTMLLIElement>(null);
   const scrolled = useRef(false);
   const speakerById = useMemo(() => new Map(speakers.map((s) => [s.id, s])), [speakers]);
@@ -121,7 +142,9 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
   const today = sastDayKey(new Date(now));
   const dayKeys = days.map((d) => d.key);
   const active = picked ?? (dayKeys.includes(today) ? today : dayKeys[0]);
-  const daySessions = sessions.filter((s) => sastDayKey(s.starts_at) === active).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const allDay = sessions.filter((s) => sastDayKey(s.starts_at) === active).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const daySessions = allDay.filter((s) => filter === "all" || (filter === "mine" ? stars.has(s.id) : s.type === filter));
+  const typesPresent = [...new Set(sessions.map((s) => s.type))].filter((t) => !["meal", "free_time", "other"].includes(t));
   const currentIds = new Set(current.map((s) => s.id));
   const firstNowId = daySessions.find((s) => currentIds.has(s.id))?.id;
 
@@ -186,15 +209,42 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
         </div>
       )}
 
+      {sessions.length > 0 && (
+        <div role="group" aria-label="Show" className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
+          {[{ k: "all", l: "Everything" }, { k: "mine", l: `★ My schedule${stars.size ? ` (${stars.size})` : ""}` }, ...typesPresent.map((t) => ({ k: t, l: SESSION_TYPE_LABEL[t] ?? t }))].map((f) => (
+            <button
+              key={f.k}
+              type="button"
+              aria-pressed={filter === f.k}
+              onClick={() => setFilter(f.k)}
+              className={cn(
+                "min-h-11 shrink-0 rounded-full border-2 px-3 text-sm font-semibold",
+                filter === f.k ? "border-teal bg-mustard text-teal" : "border-teal/25 bg-white",
+              )}
+            >
+              {f.l}
+            </button>
+          ))}
+        </div>
+      )}
+
       <h2 className="sr-only">{days.find((d) => d.key === active)?.label}</h2>
       {daySessions.length === 0 ? (
-        <p className="card">Nothing on the programme for this day yet.</p>
+        <p className="card">
+          {allDay.length === 0
+            ? "Nothing on the programme for this day yet."
+            : filter === "mine"
+              ? "You haven't starred anything on this day. Tap the ☆ on a session to add it to your schedule."
+              : "Nothing of that kind on this day."}
+        </p>
       ) : (
         <ol className="relative ml-2 border-l-2 border-teal pl-6">
           {daySessions.map((s) => {
             const isNow = currentIds.has(s.id);
             const past = Date.parse(s.ends_at) <= now;
             const speaker = s.speaker_id ? speakerById.get(s.speaker_id) : null;
+            const starred = stars.has(s.id);
+            const liveWindow = live && LIVE_TYPES.has(s.type) && now >= Date.parse(s.starts_at) - 30 * 60_000 && now <= Date.parse(s.ends_at) + 2 * 3_600_000;
             return (
               <li key={s.id} ref={s.id === firstNowId ? nowRef : undefined} className="relative mb-4 scroll-mt-40">
                 <span aria-hidden className={cn("absolute -left-[33px] top-5 size-4 rounded-full", DOT[s.type] ?? DOT.other)} />
@@ -205,6 +255,15 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
                     past && !isNow && "opacity-70",
                   )}
                 >
+                  <button
+                    type="button"
+                    onClick={() => toggleStar(s.id)}
+                    aria-pressed={starred}
+                    aria-label={`${starred ? "Remove from" : "Add to"} my schedule: ${s.title}`}
+                    className="float-right -mr-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-teal/10"
+                  >
+                    <Star aria-hidden className={cn("size-6", starred ? "fill-mustard text-teal" : "text-teal/60")} />
+                  </button>
                   <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                     <span className="text-base">
                       <time dateTime={s.starts_at}>{formatTime(s.starts_at)}</time>–<time dateTime={s.ends_at}>{formatTime(s.ends_at)}</time>
@@ -225,10 +284,19 @@ export function ProgrammeView({ eventId, eventSlug, initial, speakers, days, ren
                   )}
                   {s.scripture && <p className="mt-1 text-sm font-semibold">{s.scripture}</p>}
                   {s.description && <p className="mt-2">{s.description}</p>}
-                  {(s.type === "word" || s.type === "worship") && (
-                    <Link href={`/events/${eventSlug}/sessions/${s.id}`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline">
-                      Session page
-                    </Link>
+                  {(liveWindow || s.type === "word" || s.type === "worship") && (
+                    <p className="mt-2 flex flex-wrap gap-x-4">
+                      {liveWindow && (
+                        <Link href={`/live/${s.id}`} className="inline-flex min-h-11 items-center font-bold underline">
+                          Ask a question &amp; vote
+                        </Link>
+                      )}
+                      {(s.type === "word" || s.type === "worship") && (
+                        <Link href={`/events/${eventSlug}/sessions/${s.id}`} className="inline-flex min-h-11 items-center font-semibold underline">
+                          Session page
+                        </Link>
+                      )}
+                    </p>
                   )}
                 </article>
               </li>

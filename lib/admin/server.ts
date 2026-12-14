@@ -24,7 +24,7 @@ export function dbError(e: { code?: string; message?: string } | null, what = "t
   return { error: "Couldn't save. Try again." };
 }
 
-const MAX_IMAGE = 5 * 1024 * 1024;
+const MAX_IMAGE = 4 * 1024 * 1024;
 
 /**
  * Upload `${field}_file` (if any) to the public media bucket and return its URL.
@@ -33,7 +33,7 @@ const MAX_IMAGE = 5 * 1024 * 1024;
 export async function uploadImage(fd: FormData, field: string, folder: string): Promise<string | undefined | AdminState> {
   const file = fd.get(`${field}_file`);
   if (!(file instanceof File) || file.size === 0) return undefined;
-  if (file.size > MAX_IMAGE) return { error: "That image is over 5 MB.", fields: { [field]: "Image is over 5 MB" } };
+  if (file.size > MAX_IMAGE) return { error: "That image is over 4 MB.", fields: { [field]: "Image is over 4 MB" } };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = sniffFileType(bytes);
   if (!type || type === "application/pdf") return { error: "Use a JPG, PNG or WebP image.", fields: { [field]: "Use a JPG, PNG or WebP" } };

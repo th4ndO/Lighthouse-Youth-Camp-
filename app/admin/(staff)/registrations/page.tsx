@@ -98,6 +98,9 @@ export default async function Registrations({ searchParams }: { searchParams: Pr
         <Link href={`/admin/registrations/health?event=${event.id}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-teal px-4 font-semibold">
           Health &amp; dietary info
         </Link>
+        <Link href={`/admin/registrations/email?event=${event.id}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-teal px-4 font-semibold">
+          Email everyone
+        </Link>
         <Link href={`/admin?event=${event.id}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-teal px-4 font-semibold">
           T-shirts &amp; numbers
         </Link>

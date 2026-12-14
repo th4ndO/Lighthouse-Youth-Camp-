@@ -15,8 +15,13 @@ const SECTIONS: { href: string; label: string; roles: Role[]; phase?: number }[]
   { href: "/admin/programme", label: "Programme", roles: ["admin", "editor"] },
   { href: "/admin/registrations", label: "Registrations", roles: ["admin"] },
   { href: "/admin/check-in", label: "Check-in", roles: ["admin", "checkin"] },
+  { href: "/admin/live", label: "Live Q&A & polls", roles: ["admin", "editor"] },
   { href: "/admin/news", label: "News & announcements", roles: ["admin", "editor"] },
   { href: "/admin/speakers", label: "Speakers", roles: ["admin", "editor"] },
+  { href: "/admin/gallery", label: "Gallery", roles: ["admin", "editor"] },
+  { href: "/admin/testimonies", label: "Testimonies", roles: ["admin", "editor"] },
+  { href: "/admin/prayer", label: "Prayer requests", roles: ["admin"] },
+  { href: "/admin/feedback", label: "Feedback", roles: ["admin"] },
   { href: "/admin/emails", label: "Emails", roles: ["admin"] },
   { href: "/admin/users", label: "Users & roles", roles: ["admin"] },
 ];

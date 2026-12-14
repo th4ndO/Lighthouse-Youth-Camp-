@@ -8,6 +8,9 @@ const sbPattern = sb
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Uploads (proof of payment, images) go through server actions. Vercel caps request bodies
+  // at ~4.5 MB, so files are limited to 4 MB and big photos are resized in the browser first.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }, ...sbPattern],

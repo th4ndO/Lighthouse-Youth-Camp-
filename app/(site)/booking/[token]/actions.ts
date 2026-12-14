@@ -8,13 +8,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type ActionState = { ok?: string; error?: string };
 
-const MAX_POP = 5 * 1024 * 1024;
+const MAX_POP = 4 * 1024 * 1024;
 export async function uploadPop(token: string, _: ActionState, formData: FormData): Promise<ActionState> {
   const b = await getBookingByToken(token);
   if (!b || b.status === "cancelled") return { error: "Booking not found." };
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file first." };
-  if (file.size > MAX_POP) return { error: "That file is over 5 MB. Try a smaller photo or a PDF." };
+  if (file.size > MAX_POP) return { error: "That file is over 4 MB. Try a screenshot or a smaller PDF." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = sniffFileType(bytes);
   if (!type || type === "image/webp") return { error: "Please upload a PDF, JPG or PNG." };

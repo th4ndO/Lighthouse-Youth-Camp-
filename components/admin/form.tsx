@@ -3,6 +3,7 @@ import { createContext, useContext, useId, useState, useTransition, useActionSta
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { AdminState } from "@/lib/admin/state";
+import { shrinkImagesIn } from "@/lib/client/shrink-image";
 
 const Ctx = createContext<AdminState>({});
 
@@ -11,7 +12,7 @@ const Ctx = createContext<AdminState>({});
  * doesn't reset what the person typed when validation fails.
  */
 export function AdminForm({
-  action, children, submitLabel = "Save", pendingLabel = "Saving…", className, encType,
+  action, children, submitLabel = "Save", pendingLabel = "Saving…", className, encType, doneLabel, onDone,
 }: {
   action: (s: AdminState, fd: FormData) => Promise<AdminState>;
   children: React.ReactNode;
@@ -19,17 +20,28 @@ export function AdminForm({
   pendingLabel?: string;
   className?: string;
   encType?: "multipart/form-data";
+  /** Public forms: on success, replace the form with the message and this button (which calls onDone). */
+  doneLabel?: string;
+  onDone?: () => void;
 }) {
   const [state, run, pending] = useActionState(action, {});
   const [, start] = useTransition();
+  if (doneLabel && state.ok) {
+    return (
+      <div className={cn("space-y-4", className)}>
+        <p role="status" className="text-lg font-semibold">✓ {state.ok}</p>
+        {onDone && <Button type="button" variant="outline" onClick={onDone}>{doneLabel}</Button>}
+      </div>
+    );
+  }
   return (
     <form
       encType={encType}
       className={cn("space-y-5", className)}
       onSubmit={(e) => {
         e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        start(() => run(fd));
+        // Resize big photos first, then dispatch inside a (synchronous) transition.
+        shrinkImagesIn(new FormData(e.currentTarget)).then((fd) => start(() => run(fd)));
       }}
     >
       <Ctx.Provider value={state}>{children}</Ctx.Provider>
@@ -144,6 +156,7 @@ export function Select({
 
 export function Check({ name, label, hint, defaultChecked }: { name: string; label: string; hint?: string; defaultChecked?: boolean }) {
   const id = useId();
+  const error = useField(name);
   return (
     <div>
       <label htmlFor={id} className="flex min-h-11 items-start gap-3">
@@ -153,6 +166,7 @@ export function Check({ name, label, hint, defaultChecked }: { name: string; lab
           {hint && <span className="block text-sm">{hint}</span>}
         </span>
       </label>
+      <Err id={id} error={error} />
     </div>
   );
 }
@@ -169,7 +183,7 @@ export function ImageField({ name, label, defaultValue }: { name: string; label:
         // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="" className="mb-3 h-32 w-auto rounded-lg object-cover" />
       )}
-      <label htmlFor={`${id}-f`} className="block text-sm font-semibold">Upload a JPG, PNG or WebP (max 5 MB)</label>
+      <label htmlFor={`${id}-f`} className="block text-sm font-semibold">Upload a JPG, PNG or WebP (big photos are resized automatically)</label>
       <input
         id={`${id}-f`}
         name={`${name}_file`}

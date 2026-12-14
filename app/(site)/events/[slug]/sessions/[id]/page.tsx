@@ -7,6 +7,7 @@ import { SpeakerAvatar } from "@/components/speaker-avatar";
 import { SESSION_TYPE_LABEL } from "@/lib/programme";
 import { formatLongDay } from "@/lib/format";
 import { formatTime } from "@/lib/utils";
+import { usingSampleData } from "@/lib/data/public";
 
 export const revalidate = 60;
 
@@ -48,6 +49,13 @@ export default async function SessionPage({ params }: { params: Promise<{ slug: 
             {speaker.title && <span className="block">{speaker.title}</span>}
           </span>
         </Link>
+      )}
+      {!usingSampleData && ["word", "worship", "workshop"].includes(session.type) && Date.parse(session.ends_at) + 2 * 3_600_000 > Date.now() && (
+        <p className="mt-6">
+          <Link href={`/live/${session.id}`} className="inline-flex min-h-12 items-center rounded-full bg-teal px-6 text-lg font-bold text-cream">
+            Ask a question &amp; vote
+          </Link>
+        </p>
       )}
       {session.scripture && (
         <p className="mt-6 rounded-xl bg-mustard px-4 py-3 text-lg font-semibold">Scripture: {session.scripture}</p>

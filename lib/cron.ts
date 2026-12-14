@@ -73,6 +73,8 @@ export async function runDaily(now = Date.now()) {
   // 4. POPIA retention: health info 30 days after an event; old bookings anonymised.
   const { data: retention } = await sb.rpc("run_retention");
   report.retention = retention;
+  const { data: prayer } = await sb.rpc("run_prayer_retention");
+  report.prayer_deleted = prayer;
 
   // 5. Housekeeping.
   await sb.from("rate_limits").delete().lt("window_start", new Date(now - 2 * 86_400_000).toISOString());
