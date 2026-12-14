@@ -294,7 +294,8 @@ export function RegisterForm({ event, church, bank, turnstileSiteKey }: { event:
 
         {formError && <p role="alert" className="rounded-xl bg-coral/20 px-4 py-3 font-semibold">{formError}</p>}
 
-        <div className="sticky bottom-20 z-10 flex gap-3 bg-cream/95 py-3 lg:static lg:bottom-auto">
+        {/* Sits after the last field, not pinned to the screen: a pinned bar covered the fields on phones. */}
+        <div className="flex gap-3 pt-2">
           {step > 0 && (
             <Button type="button" variant="outline" onClick={back} disabled={submitting}>
               <ArrowLeft aria-hidden /> Back

@@ -191,3 +191,15 @@
   }
 }
 
+@layer base {
+  /* iPhone Safari gives date inputs a built-in minimum width, so they ran past the
+     right edge of the screen. Let them shrink to the column and keep the text left. */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
