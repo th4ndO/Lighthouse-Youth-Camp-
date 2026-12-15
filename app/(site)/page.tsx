@@ -49,7 +49,7 @@ export default async function HomePage() {
         </section>
       )}
       <section className="relative overflow-hidden border-b border-teal/10">
-        <div className="hero-in mx-auto grid max-w-6xl items-center gap-2 px-6 pb-14 pt-6 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
+        <div className="hero-in mx-auto grid max-w-6xl items-center gap-0 px-6 pb-12 pt-4 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
           {/* Text: left on computers; centred under the logo on phones. */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             {next ? (
@@ -57,7 +57,7 @@ export default async function HomePage() {
                 <p className="hidden text-sm font-semibold uppercase tracking-[0.2em] lg:block">
                   {site.church} · {site.city}
                 </p>
-                <HeroTitle className="mt-6 lg:mt-4 text-5xl text-coral-deep sm:text-7xl">{next.name}</HeroTitle>
+                <HeroTitle className="mt-0 lg:mt-4 text-5xl text-coral-deep sm:text-7xl">{next.name}</HeroTitle>
                 {next.theme && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em]">{next.theme}</p>}
                 <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-lg lg:justify-start">
                   <li className="flex items-center gap-2">
@@ -90,13 +90,13 @@ export default async function HomePage() {
                 </p>
                 {/* Fellowship in the beam mustard at the owner's request (Dec 2026). Mustard on cream is
                     only 1.5:1, below the Brand Guide's text rule; keep it to this large headline. */}
-                <h1 className="mt-6 lg:mt-4 text-5xl text-teal sm:text-7xl">
+                <h1 className="mt-0 lg:mt-4 text-5xl text-teal sm:text-7xl">
                   Faith. <span className="text-coral-deep">Fun.</span> <span className="text-mustard">Fellowship.</span>
                 </h1>
-                <p className="mt-4 max-w-md text-lg">
+                <p className="mt-3 max-w-md text-lg">
                   Dates for the next camp are coming soon. Keep an eye on the news, or ask your youth leader.
                 </p>
-                <Button asChild size="lg" className="mt-8">
+                <Button asChild size="lg" className="mt-6">
                   <Link href="/news">See the latest news</Link>
                 </Button>
               </>
